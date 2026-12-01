@@ -1,9 +1,8 @@
 from datetime import date
 
 import dlt
-from dlt.sources.helpers import requests
 
-from exceptions import FetchError
+from fetch import fetch_json
 from normalize import extract_matches, extract_scorers, extract_standings
 
 FDORG_BASE_URL = "https://api.football-data.org/v4"
@@ -44,6 +43,7 @@ def historical_season_start_years(today: date) -> tuple[int, ...]:
     """
     current = current_season_start_year(today)
     return tuple(range(current - HISTORICAL_SEASON_COUNT, current))
+
 
 SCORER_COLUMNS = {
     "player_id": {"data_type": "bigint", "nullable": True},
@@ -90,6 +90,11 @@ MATCHES_COLUMNS = {
 }
 
 
+def _auth_header(api_key: str) -> dict[str, str]:
+    """Return the football-data.org auth header for ``api_key``."""
+    return {"X-Auth-Token": api_key}
+
+
 def _pipeline(warehouse_path: str):
     """Return the shared dlt pipeline for the raw DuckDB warehouse."""
     return dlt.pipeline(
@@ -104,25 +109,14 @@ def scorers(api_key: str):
     """Yield flattened top-scorer rows for the current La Liga season.
 
     Args:
-        api_key: The football-data.org key, sent in the X-Auth-Token header.
+        api_key: The football-data.org key.
 
     Yields:
         Flattened scorer rows (see ``normalize.extract_scorers``).
-
-    Raises:
-        FetchError: If the API returns a non-success HTTP status.
     """
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/scorers"
-    response = requests.get(
-        url,
-        headers={"X-Auth-Token": api_key},
-        params={"limit": SCORERS_LIMIT},
-    )
-    if not response.ok:
-        raise FetchError(
-            f"GET {url} -> HTTP {response.status_code}: {response.text}"
-        )
-    yield from extract_scorers(response.json())
+    data = fetch_json(url, headers=_auth_header(api_key), params={"limit": SCORERS_LIMIT})
+    yield from extract_scorers(data)
 
 
 @dlt.resource(name="standings", write_disposition="replace", columns=STANDINGS_COLUMNS)
@@ -130,53 +124,32 @@ def standings(api_key: str):
     """Yield flattened table rows for the current La Liga season.
 
     Args:
-        api_key: The football-data.org key, sent in the X-Auth-Token header.
+        api_key: The football-data.org key.
 
     Yields:
         Flattened standings rows (see ``normalize.extract_standings``).
-
-    Raises:
-        FetchError: If the API returns a non-success HTTP status.
     """
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/standings"
-    response = requests.get(
-        url,
-        headers={"X-Auth-Token": api_key},
-    )
-    if not response.ok:
-        raise FetchError(
-            f"GET {url} -> HTTP {response.status_code}: {response.text}"
-        )
-    yield from extract_standings(response.json())
+    data = fetch_json(url, headers=_auth_header(api_key))
+    yield from extract_standings(data)
 
 
 def _fetch_matches(api_key: str, season: int | None = None) -> list[dict]:
     """Fetch and flatten one season of La Liga matches from football-data.org.
 
     Args:
-        api_key: The football-data.org key, sent in the X-Auth-Token header.
+        api_key: The football-data.org key.
         season: The season's start year, or ``None`` for the current season.
 
     Returns:
         Flattened match rows (see ``normalize.extract_matches``).
-
-    Raises:
-        FetchError: If the API returns a non-success HTTP status.
     """
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/matches"
     params: dict = {"limit": MATCHES_LIMIT}
     if season is not None:
         params["season"] = season
-    response = requests.get(
-        url,
-        headers={"X-Auth-Token": api_key},
-        params=params,
-    )
-    if not response.ok:
-        raise FetchError(
-            f"GET {url} -> HTTP {response.status_code}: {response.text}"
-        )
-    return extract_matches(response.json())
+    data = fetch_json(url, headers=_auth_header(api_key), params=params)
+    return extract_matches(data)
 
 
 @dlt.resource(name="matches", write_disposition="replace", columns=MATCHES_COLUMNS)
@@ -184,7 +157,7 @@ def matches(api_key: str):
     """Yield flattened match rows for the current La Liga season.
 
     Args:
-        api_key: The football-data.org key, sent in the X-Auth-Token header.
+        api_key: The football-data.org key.
 
     Yields:
         Flattened match rows (see ``normalize.extract_matches``).
@@ -197,7 +170,7 @@ def matches_history(api_key: str, today: date):
     """Yield flattened match rows for past La Liga seasons, for head-to-head.
 
     Args:
-        api_key: The football-data.org key, sent in the X-Auth-Token header.
+        api_key: The football-data.org key.
         today: The date used to resolve the current season and, from it, the
             seasons to fetch.
 
@@ -213,8 +186,7 @@ def load_all(api_key: str, warehouse_path: str, today: date) -> None:
     """Fetch and load every football-data.org source into the shared warehouse.
 
     All four resources run in a single dlt pipeline call, so they load
-    together as one job. Because each table uses ``write_disposition="replace"``,
-    a failed run leaves last week's data intact across all of them.
+    together as one job.
 
     Args:
         api_key: The football-data.org key.

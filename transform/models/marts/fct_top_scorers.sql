@@ -28,7 +28,8 @@ aged as (
                 then 1
                 else 0
               end as age,
-        goals
+        goals,
+        penalties
     from ranked
 )
 

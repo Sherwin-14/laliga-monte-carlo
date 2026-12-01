@@ -1,4 +1,4 @@
-"""Tests for the pure season-derivation helpers in ingest.
+"""Tests for the pure season-derivation helpers in fdorg.
 
 No API is called: the helpers only resolve season start years from a date.
 """
@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from ingest import current_season_start_year, historical_season_start_years
+from fdorg import current_season_start_year, historical_season_start_years
 
 
 @pytest.mark.parametrize(

@@ -6,7 +6,8 @@ A season-forecast dashboard for La Liga — title and relegation probabilities, 
 
 ## Explore
 
-- [Current season](/current-season) — the live table, results, fixtures, and top scorers.
+- [Current season](/current-season) — the live table, results, and fixtures.
+- [Season analysis](/season-analysis) — the golden-boot race.
 
 ```sql last_updated
 select last_updated from src_last_updated

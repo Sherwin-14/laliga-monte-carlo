@@ -21,6 +21,8 @@ models:
         description: Player's whole-year age as of the refresh date.
       - name: goals
         description: Goals scored in the current season.
+      - name: penalties
+        description: Goals scored from penalties (null when the source omits it).
   - name: fct_standings
     description: >
       The current La Liga table, ordered by position, with the team name

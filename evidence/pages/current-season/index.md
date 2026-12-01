@@ -25,7 +25,7 @@ order by position
   <Column id=points title="Pts"/>
 </DataTable>
 
-## Recent Results
+## Last Matchday Results
 
 The scores from the most recently completed matchday.
 
@@ -47,7 +47,7 @@ order by match_date
 
 In La Liga every team plays every other team twice (once at home, once away) for **38 rounds** over the season. Each round is called a *matchday* (or *jornada* in Spanish): all 20 clubs play that weekend, so a matchday is **10 matches** spread across Friday, Saturday, Sunday and Monday. Teams don't all kick off at once; fixtures are staggered so each game gets its own slot, which is why one matchday stretches over several days.
 
-Below are the fixtures for the next matchday, ordered by kickoff. Times are shown in **Madrid local time** and **UTC** (Spain runs on Central European Time: UTC+1 in winter, UTC+2 in summer). The fixture schedule is fixed, but this page refreshes weekly — match status isn't updated between refreshes (see the data update time in the corner).
+The fixture schedule is fixed, but this page refreshes weekly — match status isn't updated between refreshes (see the data update time in the corner).
 
 ```sql next_fixtures
 select * from src_fct_upcoming_fixtures
@@ -138,24 +138,6 @@ order by match_date desc
   <Column id=score title="Score"/>
   <Column id=away_team_name title="Away"/>
   <Column id=result_a title="Result (A)"/>
-</DataTable>
-
-## The Pichichi Race
-
-The Pichichi goes to La Liga's top scorer each season, an award given by the newspaper Marca and named after the Athletic Club striker Rafael "Pichichi" Moreno. Below are the current season's leading scorers by goals, refreshed every Tuesday.
-
-```sql top_scorers
-select * from src_fct_top_scorers
-order by scorer_rank
-```
-
-<DataTable data={top_scorers} rows=5>
-  <Column id=scorer_rank title="#"/>
-  <Column id=player_name title="Player"/>
-  <Column id=team_name title="Team"/>
-  <Column id=nationality title="Nationality"/>
-  <Column id=age title="Age"/>
-  <Column id=goals title="Goals"/>
 </DataTable>
 
 ```sql last_updated

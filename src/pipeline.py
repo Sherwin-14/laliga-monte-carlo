@@ -3,7 +3,7 @@ from datetime import date
 import dlt
 
 from exceptions import ConfigError
-from ingest import load_all
+from fdorg import load_all
 
 WAREHOUSE_PATH = "../data/warehouse/laliga.duckdb"
 API_KEY_PATH = "sources.fdorg.api_key"

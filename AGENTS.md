@@ -4,9 +4,9 @@ Guidance for AI coding agents working in this repository. Read it fully before m
 
 ## Project
 
-A public dashboard forecasting La Liga title and relegation probabilities, refreshed weekly (Thursdays) by a GitHub Actions job.
+A public dashboard forecasting La Liga title and relegation probabilities, refreshed weekly (Tuesdays) by a GitHub Actions job.
 
-- **Sources:** fixtures and standings from football-data.org (via dlt), team Elo ratings from PlayerElo's La Liga simulation endpoint (via dlt), and past seasons from football-data.co.uk (a Python fetch).
+- **Sources:** fixtures and standings from football-data.org (via dlt) and team Elo ratings from PlayerElo's La Liga simulation endpoint (via dlt).
 - **Warehouse and transformation:** DuckDB and dbt. The Monte Carlo simulation is written in dbt (SQL), not in Python.
 - **Python's role:** ingestion and glue code only.
 - **BI layer:** Evidence (evidence.dev), built and deployed from GitHub.
@@ -23,8 +23,8 @@ If a request conflicts with these rules, say so and ask before proceeding.
 
 ## Pipeline Best Practices
 
-- **Keep layers focused:** Python (`dlt` and historical fetches) handles ingestion and boundary validation; `dbt` (DuckDB SQL) runs transformations, tie-breakers, and the Monte Carlo simulation; Evidence (`evidence.dev`) renders BI views from marts without embedding business logic.
-- **Make weekly runs idempotent:** Design Thursday refreshes so re-running a job does not duplicate fixtures, standings, or ratings, and never run `dlt` and `dbt` concurrently against the same DuckDB database.
+- **Keep layers focused:** Python (`dlt`) handles ingestion and boundary validation; `dbt` (DuckDB SQL) runs transformations, tie-breakers, and the Monte Carlo simulation; Evidence (`evidence.dev`) renders BI views from marts without embedding business logic.
+- **Make weekly runs idempotent:** Design Tuesday refreshes so re-running a job does not duplicate fixtures, standings, or ratings, and never run `dlt` and `dbt` concurrently against the same DuckDB database.
 - **Schema drift must never fail the pipeline:** Ingestion is tolerant — missing or null source fields become `None`, and the dlt schema is declared explicitly (the `columns=` hint) so every column still materializes — and data-quality checks run as non-blocking warnings surfaced at the end of the run. This tolerance covers column drift only; malformed responses and HTTP errors still fail fast.
 - **Keep simulations deterministic:** Pass `seed`, `num_simulations`, and `run_date` via `dbt` variables rather than reading the system clock inside SQL models.
 - **Honor source commitments:** Keep PlayerElo CC BY 4.0 attribution visible on the dashboard as required by `docs/adr/004-monte-carlo-simulation.md`.
@@ -60,7 +60,7 @@ If a request conflicts with these rules, say so and ask before proceeding.
 Follow industry best practices for dbt projects, and work the way an ideal analytics engineer would. The project should read like a well-run analytics repository.
 
 - **Layered models:** staging, then intermediate, then marts, with one clear purpose per model, built from named CTEs.
-- **No team dimension or SCD:** denormalize `team_name` directly into marts. A shared `dim_teams` or SCD Type 2 adds no value for this 20-team, 4-page dashboard — the team set changes every season (relegation/promotion) and historical (football-data.co.uk) vs. current (football-data.org) sources identify teams differently (name string vs. numeric id).
+- **No team dimension or SCD:** denormalize `team_name` directly into marts. A shared `dim_teams` or SCD Type 2 adds no value for this 20-team, 4-page dashboard — the team set changes every season (relegation/promotion).
 - **Test and document:** add tests for keys, nulls and expected values, and descriptions for models and columns, so the project explains itself.
 - **Reproducible runs:** the simulation takes its seed and number of simulations as variables, and the run date is passed in, never read from the clock inside a model.
 - **Develop in small, reviewable steps,** and build and test before calling a change done.
