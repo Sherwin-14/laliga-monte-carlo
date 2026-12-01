@@ -307,6 +307,23 @@
 	filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 
+/* "Data update time" corner badge — the ingestion timestamp of the last successful refresh, pinned to the bottom-right of every page. */
+.last-updated {
+	position: fixed;
+	bottom: 1rem;
+	right: 1rem;
+	z-index: 40;
+	font-size: 0.75rem;
+	line-height: 1;
+	font-weight: 500;
+	color: #111111;
+	padding: 0.4rem 0.8rem;
+	border-radius: 9999px;
+	border: 1px solid #d1d5db;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
 @media print {
 	html {
 		-webkit-print-color-adjust: exact;

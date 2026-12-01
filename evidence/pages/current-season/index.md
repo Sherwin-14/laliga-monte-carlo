@@ -25,11 +25,29 @@ order by position
   <Column id=points title="Pts"/>
 </DataTable>
 
-## Next Matchday
+## Recent Results
+
+The scores from the most recently completed matchday.
+
+```sql recent_results
+select * from src_fct_recent_results
+order by match_date
+```
+
+<DataTable data={recent_results} rows=5>
+  <Column id=match_date title="Date"/>
+  <Column id=home_team_crest contentType=image height=25px title=" "/>
+  <Column id=home_team_name title="Home"/>
+  <Column id=score title="Score"/>
+  <Column id=away_team_name title="Away"/>
+  <Column id=away_team_crest contentType=image height=25px title=" "/>
+</DataTable>
+
+## Matchday Fixtures
 
 In La Liga every team plays every other team twice (once at home, once away) for **38 rounds** over the season. Each round is called a *matchday* (or *jornada* in Spanish): all 20 clubs play that weekend, so a matchday is **10 matches** spread across Friday, Saturday, Sunday and Monday. Teams don't all kick off at once; fixtures are staggered so each game gets its own slot, which is why one matchday stretches over several days.
 
-Below are the fixtures for the upcoming matchday, ordered by kickoff. Times are shown in **Madrid local time** and **UTC** (Spain runs on Central European Time: UTC+1 in winter, UTC+2 in summer).
+Below are the fixtures for the next matchday, ordered by kickoff. Times are shown in **Madrid local time** and **UTC** (Spain runs on Central European Time: UTC+1 in winter, UTC+2 in summer). The fixture schedule is fixed, but this page refreshes weekly — match status isn't updated between refreshes (see the data update time in the corner).
 
 ```sql next_fixtures
 select * from src_fct_upcoming_fixtures
@@ -122,10 +140,9 @@ order by match_date desc
   <Column id=result_a title="Result (A)"/>
 </DataTable>
 
-
 ## The Pichichi Race
 
-The Pichichi goes to La Liga's top scorer each season, an award given by the newspaper Marca and named after the Athletic Club striker Rafael "Pichichi" Moreno. Below are the current season's leading scorers by goals, refreshed every Thursday.
+The Pichichi goes to La Liga's top scorer each season, an award given by the newspaper Marca and named after the Athletic Club striker Rafael "Pichichi" Moreno. Below are the current season's leading scorers by goals, refreshed every Tuesday.
 
 ```sql top_scorers
 select * from src_fct_top_scorers
@@ -141,3 +158,10 @@ order by scorer_rank
   <Column id=goals title="Goals"/>
 </DataTable>
 
+```sql last_updated
+select last_updated from src_last_updated
+```
+
+<div class="last-updated">
+    Data update time: <Value data={last_updated} column=last_updated />
+</div>

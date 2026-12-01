@@ -113,3 +113,39 @@ models:
         description: Full-time away goals.
       - name: winner
         description: Match winner (HOME_TEAM, AWAY_TEAM, or DRAW).
+  - name: meta_last_updated
+    description: >
+      A single-row table with the timestamp of the most recent successful
+      refresh, formatted for display in India Standard Time. Derived from
+      dlt's internal load metadata (`raw._dlt_loads`), so it only reflects
+      loads that fully completed. The dashboard header reads this to show
+      when the data was last updated.
+    columns:
+      - name: last_updated
+        description: Human-readable "last updated" timestamp in IST (e.g. 28 Nov 2026, 15:49 IST).
+        tests:
+          - not_null
+  - name: fct_recent_results
+    description: >
+      The scores of the most recently completed matchday (the latest matchday
+      where every match has finished), one row per match, ordered by date.
+      This is the single table the "recent results" section reads.
+    columns:
+      - name: matchday
+        description: Matchday number (1-38).
+      - name: match_date
+        description: Match date in Spain local time.
+      - name: home_team_name
+        description: Home team name.
+        tests:
+          - not_null
+      - name: home_team_crest
+        description: Home club crest image URL.
+      - name: away_team_name
+        description: Away team name.
+        tests:
+          - not_null
+      - name: away_team_crest
+        description: Away club crest image URL.
+      - name: score
+        description: Full-time score (e.g. "1 - 3").

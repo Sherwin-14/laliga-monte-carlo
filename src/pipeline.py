@@ -3,7 +3,7 @@ from datetime import date
 import dlt
 
 from exceptions import ConfigError
-from ingest import load_matches, load_matches_history, load_scorers, load_standings
+from ingest import load_all
 
 WAREHOUSE_PATH = "../data/warehouse/laliga.duckdb"
 API_KEY_PATH = "sources.fdorg.api_key"
@@ -30,10 +30,7 @@ def main() -> None:
     """Run the current-season ingestion steps."""
     api_key = read_api_key()
     today = date.today()
-    load_scorers(api_key, WAREHOUSE_PATH)
-    load_standings(api_key, WAREHOUSE_PATH)
-    load_matches(api_key, WAREHOUSE_PATH)
-    load_matches_history(api_key, WAREHOUSE_PATH, today)
+    load_all(api_key, WAREHOUSE_PATH, today)
 
 
 if __name__ == "__main__":

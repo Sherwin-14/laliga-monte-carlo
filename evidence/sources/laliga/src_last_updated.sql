@@ -1,0 +1,1 @@
+FROM marts.meta_last_updated

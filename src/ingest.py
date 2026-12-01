@@ -209,42 +209,21 @@ def matches_history(api_key: str, today: date):
         yield from _fetch_matches(api_key, season)
 
 
-def load_scorers(api_key: str, warehouse_path: str) -> None:
-    """Fetch top scorers and load them into the shared DuckDB warehouse.
+def load_all(api_key: str, warehouse_path: str, today: date) -> None:
+    """Fetch and load every football-data.org source into the shared warehouse.
 
-    Args:
-        api_key: The football-data.org key.
-        warehouse_path: Path to the DuckDB file shared with dbt.
-    """
-    _pipeline(warehouse_path).run(scorers(api_key))
-
-
-def load_standings(api_key: str, warehouse_path: str) -> None:
-    """Fetch the league table and load it into the shared DuckDB warehouse.
-
-    Args:
-        api_key: The football-data.org key.
-        warehouse_path: Path to the DuckDB file shared with dbt.
-    """
-    _pipeline(warehouse_path).run(standings(api_key))
-
-
-def load_matches(api_key: str, warehouse_path: str) -> None:
-    """Fetch the season's matches and load them into the shared DuckDB warehouse.
-
-    Args:
-        api_key: The football-data.org key.
-        warehouse_path: Path to the DuckDB file shared with dbt.
-    """
-    _pipeline(warehouse_path).run(matches(api_key))
-
-
-def load_matches_history(api_key: str, warehouse_path: str, today: date) -> None:
-    """Fetch past seasons' matches and load them into the shared DuckDB warehouse.
+    All four resources run in a single dlt pipeline call, so they load
+    together as one job. Because each table uses ``write_disposition="replace"``,
+    a failed run leaves last week's data intact across all of them.
 
     Args:
         api_key: The football-data.org key.
         warehouse_path: Path to the DuckDB file shared with dbt.
         today: The date used to resolve which past seasons to fetch.
     """
-    _pipeline(warehouse_path).run(matches_history(api_key, today))
+    _pipeline(warehouse_path).run([
+        scorers(api_key),
+        standings(api_key),
+        matches(api_key),
+        matches_history(api_key, today),
+    ])
