@@ -2,9 +2,6 @@ with current_season as (
     select max(season) as season
     from {{ ref('fct_matches') }}
 ),
-
--- Every finished match, once from each team's perspective, as a single-letter
--- result (W/D/L).
 team_results as (
     select
         home_team_id as team_id,
@@ -41,7 +38,6 @@ last_five as (
     from team_results
 ),
 
--- The last five results per team, oldest first (left-to-right).
 form as (
     select
         team_id,

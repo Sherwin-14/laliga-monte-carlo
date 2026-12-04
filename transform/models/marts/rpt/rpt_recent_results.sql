@@ -3,8 +3,6 @@ with current_season as (
     from {{ ref('fct_matches') }}
 ),
 
--- A matchday is "complete" only when every one of its matches has finished.
--- This avoids showing a half-played matchday when the snapshot is mid-weekend.
 complete_matchdays as (
     select matchday
     from {{ ref('fct_matches') }}

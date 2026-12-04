@@ -155,11 +155,3 @@ order by match_date desc
   <Column id=away_team_name title="Away"/>
   <Column id=result_a title="Result (A)"/>
 </DataTable>
-
-```sql last_updated
-select last_updated from src_last_updated
-```
-
-<div class="last-updated">
-    Data update time: <Value data={last_updated} column=last_updated />
-</div>

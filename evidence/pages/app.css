@@ -307,21 +307,19 @@
 	filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 
-/* "Data update time" corner badge — the ingestion timestamp of the last successful refresh, pinned to the bottom-right of every page. */
-.last-updated {
+/* "Data update time" footer — a readable bar pinned to the bottom of every page. */
+.last-updated-footer {
 	position: fixed;
-	bottom: 1rem;
-	right: 1rem;
-	z-index: 40;
-	font-size: 0.75rem;
-	line-height: 1;
-	font-weight: 500;
-	color: #111111;
-	padding: 0.4rem 0.8rem;
-	border-radius: 9999px;
-	border: 1px solid #d1d5db;
-	background: #ffffff;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 9999;
+	padding: 0.5rem 1rem;
+	background: #111827;
+	color: #ffffff;
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-align: center;
 }
 
 @media print {

@@ -56,11 +56,3 @@ order by scorer_rank
   <Column id=goals title="Goals"/>
   <Column id=penalties title="Penalties"/>
 </DataTable>
-
-```sql last_updated
-select last_updated from src_last_updated
-```
-
-<div class="last-updated">
-    Data update time: <Value data={last_updated} column=last_updated />
-</div>
