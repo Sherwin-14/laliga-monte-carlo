@@ -1,0 +1,166 @@
+version: 2
+
+models:
+  - name: rpt_standings
+    description: >
+      The current La Liga table, ordered by position, with the team name and
+      crest joined in from dim_teams. This is the single table the standings
+      section reads.
+    columns:
+      - name: position
+        description: League position (1-20).
+        tests:
+          - not_null
+      - name: team_name
+        description: Team name.
+        tests:
+          - not_null
+      - name: team_crest
+        description: Club crest image URL.
+      - name: played_games
+        description: Matches played.
+      - name: won
+        description: Matches won.
+      - name: draw
+        description: Matches drawn.
+      - name: lost
+        description: Matches lost.
+      - name: goals_for
+        description: Goals scored.
+      - name: goals_against
+        description: Goals conceded.
+      - name: goal_difference
+        description: Goals scored minus conceded.
+      - name: points
+        description: Points.
+        tests:
+          - not_null
+      - name: form
+        description: >-
+          The team's last five results as a string (e.g. "WWDWL"), oldest first,
+          computed from finished matches. W = win, D = draw, L = loss.
+  - name: rpt_scorers
+    description: >
+      Every La Liga scorer this season, ranked by goals (then player name). One
+      row per player, with player attributes joined in from dim_players, the
+      team name from dim_teams, and age (plus an age bracket) computed from date
+      of birth. This is the single table the Pichichi page reads; it drives both
+      the leading-scorers table and the goals-by-nationality / goals-by-age
+      breakdowns.
+    columns:
+      - name: scorer_rank
+        description: 1-based rank by goals desc, then player name.
+        tests:
+          - not_null
+      - name: player_name
+        description: Player's full name.
+      - name: team_name
+        description: Player's club name (joined from dim_teams).
+      - name: nationality
+        description: Player's nationality.
+      - name: age
+        description: Player's whole-year age as of the refresh date.
+      - name: age_bracket
+        description: >-
+          Player's age band (Under 21, 21-25, 26-30, or 31+), used to slice
+          goals by age.
+      - name: goals
+        description: Goals scored in the current season.
+      - name: penalties
+        description: Goals scored from penalties (null when the source omits it).
+  - name: rpt_match_results
+    description: >
+      Finished La Liga results across the current season and the three before
+      it, with full-time scores and team names/crests joined in from dim_teams.
+      This is the single table the head-to-head section reads; the W/D/L record
+      is computed there from the selected team's perspective.
+    columns:
+      - name: season
+        description: Season start year (e.g. 2026 for 2026/27).
+      - name: match_date
+        description: Match date in Spain local time.
+      - name: matchday
+        description: Matchday number (1-38).
+      - name: home_team_name
+        description: Home team name.
+        tests:
+          - not_null
+      - name: home_team_crest
+        description: Home club crest image URL.
+      - name: away_team_name
+        description: Away team name.
+        tests:
+          - not_null
+      - name: away_team_crest
+        description: Away club crest image URL.
+      - name: home_goals
+        description: Full-time home goals.
+      - name: away_goals
+        description: Full-time away goals.
+      - name: winner
+        description: Match winner (HOME_TEAM, AWAY_TEAM, or DRAW).
+  - name: rpt_recent_results
+    description: >
+      The scores of the most recently completed matchday (the latest matchday
+      where every match has finished), one row per match, ordered by date, with
+      team names/crests joined in from dim_teams. This is the single table the
+      "recent results" section reads.
+    columns:
+      - name: matchday
+        description: Matchday number (1-38).
+      - name: match_date
+        description: Match date in Spain local time.
+      - name: home_team_name
+        description: Home team name.
+        tests:
+          - not_null
+      - name: home_team_crest
+        description: Home club crest image URL.
+      - name: away_team_name
+        description: Away team name.
+        tests:
+          - not_null
+      - name: away_team_crest
+        description: Away club crest image URL.
+      - name: score
+        description: Full-time score (e.g. "1 - 3").
+  - name: rpt_upcoming_fixtures
+    description: >
+      The next La Liga matchday's fixtures (non-finished matches in the earliest
+      upcoming matchday), ordered by kickoff, with team names/crests joined in
+      from dim_teams. This is the single table the "next matchday" section reads.
+    columns:
+      - name: matchday
+        description: Matchday number.
+      - name: status
+        description: Match status (TIMED, SCHEDULED, POSTPONED, ...).
+      - name: match_date
+        description: Kickoff date in Spain local time.
+      - name: kickoff_madrid
+        description: Kickoff time in Spain local time (HH:MM).
+      - name: kickoff_utc
+        description: Kickoff time in UTC (HH:MM).
+      - name: home_team_name
+        description: Home team name.
+        tests:
+          - not_null
+      - name: home_team_crest
+        description: Home club crest image URL.
+      - name: away_team_name
+        description: Away team name.
+        tests:
+          - not_null
+      - name: away_team_crest
+        description: Away club crest image URL.
+  - name: meta_last_updated
+    description: >
+      A single-row table with the timestamp of the most recent successful
+      refresh, formatted for display in India Standard Time. Derived from
+      dlt's internal load metadata (`raw._dlt_loads`), so it only reflects
+      loads that fully completed. The dashboard header reads this to show
+      when the data was last updated.
+    columns:
+      - name: last_updated
+        description: Human-readable "last updated" timestamp in IST (e.g. 28 Nov 2026, 15:49 IST).
+        tests:
+          - not_null

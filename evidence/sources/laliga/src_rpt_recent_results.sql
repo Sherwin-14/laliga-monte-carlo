@@ -1,0 +1,1 @@
+FROM marts.rpt_recent_results

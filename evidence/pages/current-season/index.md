@@ -7,7 +7,22 @@ La Liga — the live table and the race for the golden boot.
 ## Standings
 
 ```sql standings
-select * from src_fct_standings
+select
+    *,
+    replace(
+        replace(
+            replace(
+                coalesce(form, ''),
+                'W',
+                '<span style="display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#16a34a;margin-right:6px"></span>'
+            ),
+            'L',
+            '<span style="display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#dc2626;margin-right:6px"></span>'
+        ),
+        'D',
+        '<span style="display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#f59e0b;margin-right:6px"></span>'
+    ) as form_html
+from src_rpt_standings
 order by position
 ```
 
@@ -23,6 +38,7 @@ order by position
   <Column id=goals_against title="GA"/>
   <Column id=goal_difference title="GD"/>
   <Column id=points title="Pts"/>
+  <Column id=form_html contentType=html title="Form"/>
 </DataTable>
 
 ## Last Matchday Results
@@ -30,7 +46,7 @@ order by position
 The scores from the most recently completed matchday.
 
 ```sql recent_results
-select * from src_fct_recent_results
+select * from src_rpt_recent_results
 order by match_date
 ```
 
@@ -50,7 +66,7 @@ In La Liga every team plays every other team twice (once at home, once away) for
 The fixture schedule is fixed, but this page refreshes weekly — match status isn't updated between refreshes (see the data update time in the corner).
 
 ```sql next_fixtures
-select * from src_fct_upcoming_fixtures
+select * from src_rpt_upcoming_fixtures
 order by match_date, kickoff_madrid
 ```
 
@@ -72,9 +88,9 @@ Pick two teams to see their head-to-head record and recent meetings. "Team A" is
 ```sql h2h_teams
 select distinct team_name
 from (
-    select home_team_name as team_name from src_fct_match_results
+    select home_team_name as team_name from src_rpt_match_results
     union
-    select away_team_name as team_name from src_fct_match_results
+    select away_team_name as team_name from src_rpt_match_results
 ) t
 order by team_name
 ```
@@ -85,7 +101,7 @@ order by team_name
 ```sql h2h_summary
 with meetings as (
     select *
-    from src_fct_match_results
+    from src_rpt_match_results
     where (home_team_name = '${inputs.team_a.value}' and away_team_name = '${inputs.team_b.value}')
        or (home_team_name = '${inputs.team_b.value}' and away_team_name = '${inputs.team_a.value}')
 ),
@@ -110,7 +126,7 @@ from perspective
 ```sql h2h_meetings
 with meetings as (
     select *
-    from src_fct_match_results
+    from src_rpt_match_results
     where (home_team_name = '${inputs.team_a.value}' and away_team_name = '${inputs.team_b.value}')
        or (home_team_name = '${inputs.team_b.value}' and away_team_name = '${inputs.team_a.value}')
 )

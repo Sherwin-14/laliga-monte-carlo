@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_matches_unioned
+    description: >
+      The full match history — the current season's fixtures unioned with the
+      three prior seasons — stacked into one table. The single source that both
+      fct_matches and dim_teams are built from.
+    columns:
+      - name: match_id
+        description: football-data.org match id.
+        tests:
+          - not_null
+          - unique
+      - name: season
+        description: Season start year (e.g. 2026 for 2026/27).
+        tests:
+          - not_null
+      - name: matchday
+        description: Matchday number (1-38).
+      - name: utc_date
+        description: Kickoff time in UTC.
+      - name: status
+        description: Match status (FINISHED, TIMED, SCHEDULED, ...).
+      - name: home_team_id
+        description: football-data.org home team id.
+      - name: home_team_name
+        description: Home team name.
+      - name: home_team_crest
+        description: Home club crest image URL.
+      - name: away_team_id
+        description: football-data.org away team id.
+      - name: away_team_name
+        description: Away team name.
+      - name: away_team_crest
+        description: Away club crest image URL.
+      - name: home_goals
+        description: Full-time home goals (null until played).
+      - name: away_goals
+        description: Full-time away goals (null until played).
+      - name: winner
+        description: Match winner (HOME_TEAM, AWAY_TEAM, or DRAW).

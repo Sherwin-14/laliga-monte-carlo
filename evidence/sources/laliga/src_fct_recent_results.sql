@@ -1,1 +1,0 @@
-FROM marts.fct_recent_results

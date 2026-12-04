@@ -1,0 +1,1 @@
+FROM marts.rpt_match_results
