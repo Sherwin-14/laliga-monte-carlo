@@ -7,17 +7,20 @@ from datetime import date
 
 import pytest
 
-from fdorg import current_season_start_year, historical_season_start_years
+from laliga_ingest.normalize.fdorg import (
+    current_season_start_year,
+    historical_season_start_years,
+)
 
 
 @pytest.mark.parametrize(
     ("month", "day", "expected"),
     [
-        (1, 1, 2025),   # winter break, season began the previous year
+        (1, 1, 2025),  # winter break, season began the previous year
         (5, 31, 2025),  # end of the 2024/25 season
         (7, 31, 2025),  # summer, before the 2026/27 season starts
-        (8, 1, 2026),   # season start month
-        (11, 28, 2026), # mid-season
+        (8, 1, 2026),  # season start month
+        (11, 28, 2026),  # mid-season
     ],
 )
 def test_current_season_start_year(month: int, day: int, expected: int) -> None:

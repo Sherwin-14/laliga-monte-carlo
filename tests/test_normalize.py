@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from exceptions import ValidationError
-from normalize import (
+from laliga_ingest.exceptions import ValidationError
+from laliga_ingest.normalize.fdorg import (
     extract_matches,
     extract_scorers,
     extract_standings,
@@ -46,7 +46,11 @@ def _scorer(**overrides: object) -> dict:
 def _standing(**overrides: object) -> dict:
     base: dict = {
         "position": 1,
-        "team": {"id": 81, "name": "FC Barcelona", "crest": "https://crests.football-data.org/81.png"},
+        "team": {
+            "id": 81,
+            "name": "FC Barcelona",
+            "crest": "https://crests.football-data.org/81.png",
+        },
         "playedGames": 13,
         "won": 12,
         "draw": 0,
@@ -75,8 +79,16 @@ def _match(**overrides: object) -> dict:
         "matchday": 14,
         "utcDate": "2026-11-28T13:00:00Z",
         "status": "TIMED",
-        "homeTeam": {"id": 81, "name": "FC Barcelona", "crest": "https://crests.football-data.org/81.png"},
-        "awayTeam": {"id": 86, "name": "Real Madrid CF", "crest": "https://crests.football-data.org/86.png"},
+        "homeTeam": {
+            "id": 81,
+            "name": "FC Barcelona",
+            "crest": "https://crests.football-data.org/81.png",
+        },
+        "awayTeam": {
+            "id": 86,
+            "name": "Real Madrid CF",
+            "crest": "https://crests.football-data.org/86.png",
+        },
     }
     base.update(overrides)
     return base
@@ -185,7 +197,12 @@ def test_extract_standings_returns_flattened_rows() -> None:
 def test_extract_standings_skips_non_total_blocks() -> None:
     response = _standings_response([_standing()])
     response["standings"].append(
-        {"stage": "REGULAR_SEASON", "type": "HOME", "group": None, "table": [_standing()]}
+        {
+            "stage": "REGULAR_SEASON",
+            "type": "HOME",
+            "group": None,
+            "table": [_standing()],
+        }
     )
     assert len(extract_standings(response)) == 1
 

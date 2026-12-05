@@ -9,7 +9,7 @@ build:
 
 # Full pipeline: ingest (dlt) -> transform (dbt) -> Evidence sources.
 run:
-	cd src && ../.venv/bin/python3 pipeline.py
+	cd src && ../.venv/bin/python3 -m laliga_ingest
 	cd transform && ../.venv/bin/dbt build
 	cd evidence && npm run sources
 
