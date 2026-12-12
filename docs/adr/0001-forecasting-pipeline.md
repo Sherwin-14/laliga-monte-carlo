@@ -5,11 +5,11 @@ Status: Accepted
 
 ## Context
 
-This project builds a dashboard that forecasts La Liga title and relegation probabilities. It is a portfolio project first, but it is built and deployed as if people might use it: anyone with an internet connection can open this multi-page dashboard that shows the current standings alongside the forecasts. Because it is public, it has to behave like a real product, with numbers that stay current and keep making sense.
+This project builds a dashboard that forecasts La Liga title and relegation probabilities. It is a portfolio artifact, not a public product: the goal is that a reviewer can clone the repository and recreate a specific point-in-time dashboard, not that a live public URL stays up forever. The live dashboard is a best-effort convenience rather than a service with an uptime commitment.
 
 It is inspired by the `matsonj/nba-monte-carlo` reference project, which forecasts NBA and NFL season outcomes and implements its simulation entirely in-house. I am not copying that project. I am rethinking the whole dashboard that comes out of it, and my version aims to be leaner than the original. Title and relegation are the outcomes I forecast because they are the most straightforward to read in football. A title goes to the team that finishes first and relegation is decided by the final table, with no playoff bracket or series to model, which is what makes NBA and NFL seasons more complicated.
 
-Producing these forecasts takes two components, and each one is a layer I would have to take care of. The first is a team strength rating: a number per team, such as an Elo rating, that can be turned into the probability of each match outcome. The second is a Monte Carlo simulation loop, which uses those probabilities to play out the remaining schedule. The standings and probabilities are refreshed every Thursday from the launch of the project, so both components have to run reliably on a weekly rhythm.
+Producing these forecasts takes two components, and each one is a layer I would have to take care of. The first is a team strength rating: a number per team, such as an Elo rating, that can be turned into the probability of each match outcome. The second is a Monte Carlo simulation loop, which uses those probabilities to play out the remaining schedule. The standings and probabilities are refreshed every Tuesday from the launch of the project, so both components have to run reliably on a weekly rhythm.
 
 ### Constraints
 
@@ -48,6 +48,11 @@ Both PlayerElo's simulation output (Option 4) and the Hybrid satisfy the three c
 
 - **Black-box inputs:** the Elo methodology is not clearly documented, so I cannot defend the strength numbers themselves.
 - **Maintenance burden:** owning the simulation means its build, calibration, and ongoing validation of modeling assumptions are mine.
+
+## Accepted Risks
+
+- **Source loss and uptime**: reproducibility is the success criterion, not uptime. Once the project can be cloned and rebuilt end to end from the committed sample data, the live dashboard is best-effort. Playerelo is a free third-party service with no commitment to this project. It may change its terms, free tier, rate limits or endpoints, or disappear, and API keys may expire. I accept that. The live dashboard would stop updating or break, which is not a defect, because this is a portfolio artifact and nothing depends on the live site.
+
 
 ## Options Considered
 
