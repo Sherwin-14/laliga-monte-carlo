@@ -7,7 +7,7 @@ Status: Accepted
 
 This project is inspired by the `matsonj/nba-monte-carlo` reference project, which forecasts NBA and NFL season outcomes. I am rethinking the whole dashboard that comes out of it, and my version aims to be leaner than the original. Title and relegation are the outcomes I forecast because they are the most straightforward to read in football. A title goes to the team that finishes first and relegation is decided by the final table, with no playoff bracket or series to model, which is what makes NBA and NFL seasons more complicated.
 
-Producing these forecasts takes two components, and each one is a layer I would have to take care of. The first is a team strength rating: a number per team, such as an Elo rating, that can be turned into the probability of each match outcome. The second is a Monte Carlo simulation loop, which uses those probabilities to play out the remaining schedule. The reference project borrows its Elo ratings from FiveThirtyEight. The standings and probabilities are refreshed every Tuesday from the launch of the project, so both components have to run unattended on a weekly rhythm.
+Producing these forecasts takes two components, and each one is a layer I would have to take care of. The first is a club strength rating: a number per club, such as an Elo rating, that can be turned into the probability of each match outcome. The second is a Monte Carlo simulation loop, which uses those probabilities to play out the remaining schedule. The reference project borrows its Elo ratings from FiveThirtyEight. The standings and probabilities are refreshed every Tuesday from the launch of the project, so both components have to run unattended on a weekly rhythm.
 
 ### Constraints
 
