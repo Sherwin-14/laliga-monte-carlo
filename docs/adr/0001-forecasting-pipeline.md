@@ -15,7 +15,7 @@ The project has three hard constraints. They are pass/fail filters, not trade-of
 
 1. **Time to launch:** both layers must be ready within my dedicated timeframe (45 days).
 2. **Availability:** any vendor I use must be reachable programmatically on a weekly schedule, without me circumventing its protections.
-3. **Cost:** setup and future runs must cost me nothing, or virtually $0.
+3. **Cost:** setup and future runs must cost me nothing. A free tier I stay inside qualifies; anything that charges per run — even a cent — does not.
 
 ### Criterion
 
@@ -70,7 +70,7 @@ A long-running source of club Elo ratings only; it would still need an in-house 
 
 A community actor that returns Monte Carlo title and relegation probabilities for La Liga directly.
 
-- **Constraints:** fails cost, because it is paid.
+- **Constraints:** fails cost. It is pay-per-event about $0.16 a La Liga run — and the constraint is that the pipeline costs nothing, not that it be cheap.
 
 **Outcome:** rejected.
 
