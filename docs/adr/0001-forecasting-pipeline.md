@@ -54,7 +54,7 @@ Each option is checked against the constraints, then the survivors are assessed 
 
 Build both the strength rating and the simulation myself from scratch.
 
-- **Constraints:** fails time to launch. The hard part is the rating layer: a reliable Elo system is not something you code once and ship — it has to be tuned on a long history of real results until its predictions track reality. Getting a rating that means the same thing across different teams and different seasons takes specialised rating methodology. The data side is just as heavy: pulling in and cleaning enough history to calibrate against is a project of its own, one that adds new dependencies and more moving parts to maintain. The result is an open-ended research project rather than a bounded build, one that would consume my whole timeframe.
+- **Constraints:** fails time to launch. The hard part is the rating layer: a reliable Elo system is not something you code once and ship — it has to be tuned on a long history of real results until its predictions track reality. Getting a rating that means the same thing across different clubs and different seasons takes specialised rating methodology. The data side is just as heavy: pulling in and cleaning enough history to calibrate against is a project of its own, one that adds new dependencies and more moving parts to maintain. The result is an open-ended research project rather than a bounded build, one that would consume my whole timeframe.
 
 **Outcome:** rejected.
 
