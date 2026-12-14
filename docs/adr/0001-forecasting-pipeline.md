@@ -95,7 +95,6 @@ I take club Elo ratings from the same PlayerElo simulation endpoint and run my o
 ## References
 
 - [matsonj/nba-monte-carlo](https://github.com/matsonj/nba-monte-carlo): Reference project forecasting NBA and NFL outcomes.
-- [FiveThirtyEight NBA Elo model](https://projects.fivethirtyeight.com/nba-model/nba_elo.csv): The live `nba_elo.csv` dataset and update formula that the reference project imports.
 - [Apify Actor](https://apify.com/commodus67/football-soccer-monte-carlo-predictor/api/python): Community actor returning La Liga Monte Carlo probabilities.
 - [ClubElo](https://clubelo.com/): Longest standing Elo provider.
 - [PlayerElo API access](https://playerelo.football/api-access): La Liga simulation endpoint (`/v1/leagues/{id}/simulation`), used for club Elo ratings in the Hybrid approach.
