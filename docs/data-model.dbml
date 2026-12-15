@@ -1,0 +1,86 @@
+// ============================================================
+// La Liga forecast + Pichichi — marts layer
+// Facts: measures + FKs only. Dimensions: descriptive attrs only.
+// Surrogate keys (*_key) are deterministic md5() of natural keys.
+// Renders at https://dbdiagram.io — paste this file's contents there.
+// ============================================================
+
+// ---------- CONFORMED DIMENSIONS ----------
+
+Table dim_players {
+  player_key varchar [pk, note: 'surrogate: md5(fdorg_player_id)']
+  fdorg_player_id int [unique, note: 'natural key — football-data.org']
+  playerelo_player_id int [unique, note: 'natural key — PlayerElo']
+  player_name varchar
+  position varchar [note: 'Attacker / Midfielder / ...']
+  age int
+  nationality varchar
+  date_of_birth date
+}
+
+Table dim_teams {
+  team_key varchar [pk, note: 'surrogate: md5(fdorg_team_id)']
+  fdorg_team_id int [unique, note: 'natural key — football-data.org']
+  playerelo_team_id int [unique, note: 'natural key — PlayerElo']
+  team_name varchar
+  team_crest varchar
+}
+
+Table dim_date {
+  date_key int [pk, note: 'YYYYMMDD']
+  date date
+  year int
+  month int
+  day int
+  day_name varchar
+  is_weekend boolean
+}
+
+// ---------- FACTS ----------
+
+Table fct_matches {
+  match_key varchar [pk, note: 'surrogate']
+  home_team_key varchar [ref: > dim_teams.team_key]
+  away_team_key varchar [ref: > dim_teams.team_key]
+  match_date_key int [ref: > dim_date.date_key]
+  season varchar
+  matchday int
+  status varchar
+  home_goals int
+  away_goals int
+  winner varchar
+}
+
+Table fct_standings {
+  team_key varchar [pk, ref: > dim_teams.team_key]
+  position int
+  played_games int
+  won int
+  draw int
+  lost int
+  points int
+  goals_for int
+  goals_against int
+  goal_difference int
+}
+
+Table fct_scorers {
+  player_key varchar [pk, ref: > dim_players.player_key]
+  team_key varchar [ref: > dim_teams.team_key, note: 'current club']
+  goals int
+  penalties int
+  elo float
+  market_value float [note: 'EUR millions']
+}
+
+Table fct_transfer_opportunities {
+  player_key varchar [pk, ref: > dim_players.player_key]
+  club_key varchar [pk, ref: > dim_teams.team_key, note: 'destination club']
+  score float
+  fit_score float
+  affordability varchar
+  classification varchar [note: 'upgrade / rotation']
+  step varchar
+  reason varchar
+  band varchar
+}
