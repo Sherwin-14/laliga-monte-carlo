@@ -36,29 +36,3 @@ Major architectural decisions that carry trade-offs or external constraints are 
 
 - **Hosting: GitHub Pages v/s Vercel/Netlify:** Code, CI, and hosting stay in one place the Tuesday cron builds and publishes to Pages in a single workflow, with no second account or separate deploy pipeline. Pages is free for public repos and runs on GitHub's CDN-backed infrastructure, so uptime is a non-issue. Vercel/Netlify would add a second vendor for features (edge functions, preview deploys) this static dashboard doesn't need.
 
-
-## Data Model
-
-```mermaid
-erDiagram
-    dim_players
-    dim_teams
-    dim_date
-    fct_matches
-    fct_standings
-    fct_scorers
-    fct_transfer_opportunities
-
-    dim_teams ||--o{ fct_matches : "home_team_key"
-    dim_teams ||--o{ fct_matches : "away_team_key"
-    dim_date  ||--o{ fct_matches : "match_date_key"
-
-    dim_teams ||--o| fct_standings : "team_key"
-
-    dim_players ||--o| fct_scorers : "player_key"
-    dim_teams   ||--o{ fct_scorers : "team_key"
-
-    dim_players ||--o{ fct_transfer_opportunities : "player_key"
-    dim_teams   ||--o{ fct_transfer_opportunities : "club_key"
-```
-
