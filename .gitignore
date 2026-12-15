@@ -25,3 +25,6 @@ evidence/.evidence/meta
 # OS
 .DS_Store
 
+
+#Opencode
+opencode.json
