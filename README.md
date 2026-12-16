@@ -36,3 +36,5 @@ Major architectural decisions that carry trade-offs or external constraints are 
 
 - **Hosting: GitHub Pages v/s Vercel/Netlify:** Code, CI, and hosting stay in one place the Tuesday cron builds and publishes to Pages in a single workflow, with no second account or separate deploy pipeline. Pages is free for public repos and runs on GitHub's CDN-backed infrastructure, so uptime is a non-issue. Vercel/Netlify would add a second vendor for features (edge functions, preview deploys) this static dashboard doesn't need.
 
+- **Source reconciliation: ingestion boundary v/s dbt seed:** The football-data.org ↔ PlayerElo id mapping is resolved at ingestion (via each source's `?search=` endpoint) instead of being committed as a dbt seed. Resolving at ingestion makes the mapping *self-healing*: every Tuesday run re-discovers it from live data, so a player cracking the top five (or a source id changing) is picked up automatically with no human edit, no stale leaderboard, and no silent gaps in the Pichichi table.
+
