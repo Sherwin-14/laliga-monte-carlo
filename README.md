@@ -26,6 +26,10 @@ make run     # ingest -> transform -> build Evidence sources
 make dev     # local preview server
 ```
 
+## Design Principles
+
+- **Self-healing key resolution:** The football-data.org ↔ PlayerElo id mapping resolves itself at ingestion via each source's `?search=` endpoint. Because both APIs can turn a name into an id, cross-source keys re-discover themselves every Tuesday run, so a new top-five entrant or a changed id needs no manual edit. This source capability underpins the whole design and keeps the pipeline maintenance-free.
+
 ## Design Choices
 
 Major architectural decisions that carry trade-offs or external constraints are documented in detail in the `docs/adr/` directory, while smaller implementation choices were made directly during development to keep the pipeline lean and maintainable.
