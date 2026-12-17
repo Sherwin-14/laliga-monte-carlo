@@ -26,10 +26,6 @@ make run     # ingest -> transform -> build Evidence sources
 make dev     # local preview server
 ```
 
-## Design Principles
-
-- **Self-healing key resolution:** The football-data.org ↔ PlayerElo id mapping resolves itself at ingestion via each source's `?search=` endpoint. Because both APIs can turn a name into an id, cross-source keys re-discover themselves every Tuesday run, so a new top-five entrant or a changed id needs no manual edit. This source capability underpins the whole design and keeps the pipeline maintenance-free.
-
 ## Design Choices
 
 Major architectural decisions that carry trade-offs or external constraints are documented in detail in the `docs/adr/` directory, while smaller implementation choices were made directly during development to keep the pipeline lean and maintainable.
@@ -39,4 +35,6 @@ Major architectural decisions that carry trade-offs or external constraints are 
 - **Mechanism: Reload v/s Incremental:** Full reload every run truncates and rebuilds all tables from scratch. La Liga's data is tiny (a few hundred rows), so the usual reason for incremental loading doesn't apply.
 
 - **Hosting: GitHub Pages v/s Vercel/Netlify:** Code, CI, and hosting stay in one place the Tuesday cron builds and publishes to Pages in a single workflow, with no second account or separate deploy pipeline. Pages is free for public repos and runs on GitHub's CDN-backed infrastructure, so uptime is a non-issue. Vercel/Netlify would add a second vendor for features (edge functions, preview deploys) this static dashboard doesn't need.
+
+- **Cross-source key resolution — players v/s teams:** Players resolve through fuzzy matching on each API's `?search=` endpoint, because the top-scorer set is open and can't be pre-enumerated, and a wrong match only loses an enrichment. Teams resolve through a dbt seed (`seed_team_mapping`) instead, because club Elo is a *required* input to the simulation a wrong or missing match would break the forecast. The seed is human-verified and only changes when a club is promoted or relegated.
 
