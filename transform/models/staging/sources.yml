@@ -1,6 +1,25 @@
 version: 2
 
 sources:
+  - name: dlt
+    description: >
+      dlt's internal load metadata, written into the `raw` schema alongside the
+      ingested tables.
+    schema: raw
+    tables:
+      - name: _dlt_loads
+        description: >
+          One row per dlt load of the raw dataset. status = 0 marks a load
+          that completed successfully.
+        columns:
+          - name: load_id
+            description: dlt load identifier.
+          - name: schema_name
+            description: dlt schema (dataset) name.
+          - name: status
+            description: Load status (0 = completed).
+          - name: inserted_at
+            description: Load completion timestamp.
   - name: fdorg
     description: >
       Raw tables loaded by dlt from football-data.org into the `raw` schema of

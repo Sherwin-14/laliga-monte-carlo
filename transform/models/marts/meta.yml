@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: meta_last_updated
+    description: >
+      A single-row operational metadata table with the timestamp of the most
+      recent successful refresh, formatted for display in India Standard Time.
+      Derived from stg_dlt__loads, so it only reflects loads that fully
+      completed. Not a business fact: the warehouse is full-reload and
+      ephemeral. The dashboard footer reads this to show when the data was
+      last updated.
+    columns:
+      - name: last_updated
+        description: Human-readable "last updated" timestamp in IST (e.g. 28 Nov 2026, 15:49 IST).
+        tests:
+          - not_null

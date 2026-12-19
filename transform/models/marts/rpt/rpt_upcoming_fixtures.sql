@@ -1,29 +1,7 @@
-with current_season as (
-    select max(season) as season
-    from {{ ref('fct_matches') }}
-),
-
-matches as (
+with upcoming as (
     select *
     from {{ ref('fct_matches') }}
-    where season = (select season from current_season)
-),
-
-upcoming as (
-    select *
-    from matches
-    where status != 'FINISHED'
-),
-
--- The next round is the matchday of the earliest upcoming kickoff. Driving this
--- off the kickoff date (not the matchday number) keeps it correct when the
--- schedule is rearranged: catch-up games from earlier matchdays, and fixtures
--- the source still labels with their original matchday even after moving them.
-next_matchday as (
-    select matchday
-    from upcoming
-    order by utc_date asc
-    limit 1
+    where is_next_matchday
 ),
 
 localised as (
@@ -35,7 +13,6 @@ localised as (
 )
 
 select
-    localised.matchday,
     localised.status,
     cast(localised.kickoff_madrid_ts as date) as match_date,
     strftime(localised.kickoff_madrid_ts, '%H:%M') as kickoff_madrid,
@@ -47,5 +24,4 @@ select
 from localised
 left join {{ ref('dim_teams') }} home on localised.home_team_id = home.team_id
 left join {{ ref('dim_teams') }} away on localised.away_team_id = away.team_id
-where localised.matchday = (select matchday from next_matchday)
 order by match_date, kickoff_madrid

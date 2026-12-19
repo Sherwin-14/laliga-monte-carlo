@@ -61,9 +61,15 @@ order by match_date
 
 ## Matchday Fixtures
 
+```sql upcoming_count
+select count(*) as fixture_count from src_rpt_upcoming_fixtures
+```
+
 In La Liga every team plays every other team twice (once at home, once away) for **38 rounds** over the season. Each round is called a *matchday* (or *jornada* in Spanish): all 20 clubs play that weekend, so a matchday is **10 matches** spread across Friday, Saturday, Sunday and Monday. Teams don't all kick off at once; fixtures are staggered so each game gets its own slot, which is why one matchday stretches over several days.
 
 The fixture schedule is fixed, but this page refreshes weekly — match status isn't updated between refreshes (see the data update time in the corner).
+
+**<Value data={upcoming_count} column=fixture_count/>** games are scheduled over the next week.
 
 ```sql next_fixtures
 select * from src_rpt_upcoming_fixtures
@@ -71,7 +77,6 @@ order by match_date, kickoff_madrid
 ```
 
 <DataTable data={next_fixtures} rows=5>
-  <Column id=matchday title="MD"/>
   <Column id=match_date title="Date"/>
   <Column id=kickoff_madrid title="Kickoff (Madrid)"/>
   <Column id=kickoff_utc title="Kickoff (UTC)"/>

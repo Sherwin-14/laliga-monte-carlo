@@ -7,7 +7,7 @@ with scorers as (
         fct_scorers.penalties,
         players.player_name,
         players.nationality,
-        players.date_of_birth,
+        players.age,
         teams.team_name
     from {{ ref('fct_scorers') }} fct_scorers
     left join {{ ref('dim_players') }} players on fct_scorers.player_id = players.player_id
@@ -21,28 +21,6 @@ ranked as (
             order by goals desc, player_name asc
         ) as scorer_rank
     from scorers
-),
-
-aged as (
-    select
-        scorer_rank,
-        player_name,
-        team_name,
-        nationality,
-        -- Whole-year age, birthday-aware (not a naive year difference).
-        extract(year from current_date) - extract(year from date_of_birth)
-            - case
-                when extract(month from current_date) < extract(month from date_of_birth)
-                  or (
-                    extract(month from current_date) = extract(month from date_of_birth)
-                    and extract(day from current_date) < extract(day from date_of_birth)
-                  )
-                then 1
-                else 0
-              end as age,
-        goals,
-        penalties
-    from ranked
 )
 
 select
@@ -51,12 +29,6 @@ select
     team_name,
     nationality,
     age,
-    case
-        when age < 21 then 'Under 21'
-        when age between 21 and 25 then '21-25'
-        when age between 26 and 30 then '26-30'
-        else '31+'
-    end as age_bracket,
     goals,
     penalties
-from aged
+from ranked

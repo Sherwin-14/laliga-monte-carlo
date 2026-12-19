@@ -7,10 +7,12 @@ build:
 	cd evidence && npm install
 	mkdir -p data/warehouse
 
+RUN_DATE ?= $(shell date -u +%Y-%m-%d)
+
 # Full pipeline: ingest (dlt) -> transform (dbt) -> Evidence sources.
 run:
 	cd src && ../.venv/bin/python3 -m laliga_ingest
-	cd transform && ../.venv/bin/dbt build
+	cd transform && ../.venv/bin/dbt build --vars '{"run_date": "$(RUN_DATE)"}'
 	cd evidence && npm run sources
 
 # Local Evidence dev server.

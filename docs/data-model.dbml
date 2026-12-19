@@ -3,25 +3,29 @@
 // Facts: measures + FKs only. Dimensions: descriptive attrs only.
 // Surrogate keys (*_key) are deterministic md5() of natural keys.
 // Renders at https://dbdiagram.io — paste this file's contents there.
+//
+// Boundary rule: fdorg is the ledger (identity + measures, always present).
+// PlayerElo is enrichment — nullable. A player that fails to resolve in
+// PlayerElo survives with fdorg data only; enrichment columns go null.
 // ============================================================
 
 // ---------- CONFORMED DIMENSIONS ----------
 
 Table dim_players {
   player_key varchar [pk, note: 'surrogate: md5(fdorg_player_id)']
-  fdorg_player_id int [unique, note: 'natural key — football-data.org']
-  playerelo_player_id int [unique, note: 'natural key — PlayerElo']
+  fdorg_player_id int [unique, note: 'identity key — football-data.org, always present']
+  playerelo_player_id int [unique, note: 'enrichment key — nullable, null = not resolved in PlayerElo']
   player_name varchar
-  position varchar [note: 'Attacker / Midfielder / ...']
-  age int
+  position varchar [note: 'PlayerElo-only — nullable (Attacker / Midfielder / ...)']
+  age int [note: 'derived from date_of_birth — always present']
   nationality varchar
   date_of_birth date
 }
 
 Table dim_teams {
   team_key varchar [pk, note: 'surrogate: md5(fdorg_team_id)']
-  fdorg_team_id int [unique, note: 'natural key — football-data.org']
-  playerelo_team_id int [unique, note: 'natural key — PlayerElo']
+  fdorg_team_id int [unique, note: 'identity key — football-data.org (La Liga clubs)']
+  playerelo_team_id int [unique, note: 'enrichment key — nullable (null = not resolved in PlayerElo)']
   team_name varchar
   team_crest varchar
 }
@@ -66,11 +70,11 @@ Table fct_standings {
 
 Table fct_scorers {
   player_key varchar [pk, ref: > dim_players.player_key]
-  team_key varchar [ref: > dim_teams.team_key, note: 'current club']
+  team_key varchar [ref: > dim_teams.team_key, note: 'current club — from fdorg, always present']
   goals int
   penalties int
-  elo float
-  market_value float [note: 'EUR millions']
+  elo float [note: 'PlayerElo-only — nullable']
+  market_value float [note: 'PlayerElo-only — nullable, EUR millions']
 }
 
 Table fct_transfer_opportunities {

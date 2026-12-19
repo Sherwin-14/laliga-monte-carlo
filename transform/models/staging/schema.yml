@@ -1,6 +1,24 @@
 version: 2
 
 models:
+  - name: stg_dlt__loads
+    description: >
+      Clean, typed dlt load metadata rows from the raw `_dlt_loads` table. One
+      row per dlt load of the raw dataset.
+    columns:
+      - name: load_id
+        description: dlt load identifier.
+        tests:
+          - not_null
+          - unique
+      - name: schema_name
+        description: dlt schema (dataset) name.
+      - name: status
+        description: Load status (0 = completed).
+      - name: inserted_at
+        description: Load completion timestamp.
+        tests:
+          - not_null
   - name: stg_fdorg__scorers
     description: >
       Clean, typed scorers rows from the raw dlt table. One row per player in

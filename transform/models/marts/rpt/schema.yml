@@ -42,11 +42,9 @@ models:
   - name: rpt_scorers
     description: >
       Every La Liga scorer this season, ranked by goals (then player name). One
-      row per player, with player attributes joined in from dim_players, the
-      team name from dim_teams, and age (plus an age bracket) computed from date
-      of birth. This is the single table the Pichichi page reads; it drives both
-      the leading-scorers table and the goals-by-nationality / goals-by-age
-      breakdowns.
+      row per player, with player attributes (including age) joined in from
+      dim_players and the team name from dim_teams. This is the single table
+      the Pichichi page reads.
     columns:
       - name: scorer_rank
         description: 1-based rank by goals desc, then player name.
@@ -59,11 +57,7 @@ models:
       - name: nationality
         description: Player's nationality.
       - name: age
-        description: Player's whole-year age as of the refresh date.
-      - name: age_bracket
-        description: >-
-          Player's age band (Under 21, 21-25, 26-30, or 31+), used to slice
-          goals by age.
+        description: Player's whole-year age as of the run date.
       - name: goals
         description: Goals scored in the current season.
       - name: penalties
@@ -126,12 +120,14 @@ models:
         description: Full-time score (e.g. "1 - 3").
   - name: rpt_upcoming_fixtures
     description: >
-      The next La Liga matchday's fixtures (non-finished matches in the earliest
-      upcoming matchday), ordered by kickoff, with team names/crests joined in
-      from dim_teams. This is the single table the "next matchday" section reads.
+      The next matchday window's fixtures — the matches flagged
+      is_next_matchday in fct_matches — ordered by kickoff, with team
+      names/crests joined in from dim_teams. The window can include an
+      advanced or postponed fixture from another matchday, so there is no
+      per-row matchday column; the dashboard shows the count of upcoming
+      fixtures in the section description. This is the single table the "next
+      matchday" section reads.
     columns:
-      - name: matchday
-        description: Matchday number.
       - name: status
         description: Match status (TIMED, SCHEDULED, POSTPONED, ...).
       - name: match_date
@@ -152,15 +148,3 @@ models:
           - not_null
       - name: away_team_crest
         description: Away club crest image URL.
-  - name: meta_last_updated
-    description: >
-      A single-row table with the timestamp of the most recent successful
-      refresh, formatted for display in India Standard Time. Derived from
-      dlt's internal load metadata (`raw._dlt_loads`), so it only reflects
-      loads that fully completed. The dashboard header reads this to show
-      when the data was last updated.
-    columns:
-      - name: last_updated
-        description: Human-readable "last updated" timestamp in IST (e.g. 28 Nov 2026, 15:49 IST).
-        tests:
-          - not_null
