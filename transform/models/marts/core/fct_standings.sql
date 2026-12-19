@@ -1,6 +1,6 @@
 -- Standings fact: one row per team with the current table's measures plus
--- recent form (last five results), keyed by team_id. Team name/crest live in
--- dim_teams and are joined in by the reports.
+-- recent form (last five results), keyed by the team dimension surrogate key.
+-- Team name/crest live in dim_teams and are joined in by the reports.
 with team_results as (
     select
         home_team_id as team_id,
@@ -45,7 +45,7 @@ form as (
 )
 
 select
-    standings.team_id,
+    {{ surrogate_key('standings.team_id') }} as team_key,
     standings.position,
     standings.played_games,
     standings.won,

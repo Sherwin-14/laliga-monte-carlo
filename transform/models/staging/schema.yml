@@ -9,8 +9,12 @@ models:
       - name: load_id
         description: dlt load identifier.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: schema_name
         description: dlt schema (dataset) name.
       - name: status
@@ -28,8 +32,12 @@ models:
       - name: player_id
         description: football-data.org player id.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: player_name
         description: Player's full name.
         tests:
@@ -41,7 +49,9 @@ models:
       - name: team_id
         description: football-data.org team id.
         tests:
-          - not_null
+          - not_null:
+              config:
+                severity: error
       - name: team_name
         description: Player's club name (denormalized).
         tests:
@@ -63,13 +73,21 @@ models:
       - name: position
         description: League position (1-20).
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: team_id
         description: football-data.org team id.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: team_name
         description: Team name.
         tests:
@@ -105,8 +123,12 @@ models:
       - name: match_id
         description: football-data.org match id.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: season
         description: Season start year (e.g. 2026 for 2026/27).
       - name: matchday
@@ -153,8 +175,12 @@ models:
       - name: match_id
         description: football-data.org match id.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: season
         description: Season start year (e.g. 2025 for 2025/26).
         tests:
@@ -188,8 +214,8 @@ models:
       - name: away_team_crest
         description: Away club crest image URL.
       - name: home_goals
-        description: Full-time home goals (null until the match is played).
+        description: Full-time home goals (null until played).
       - name: away_goals
-        description: Full-time away goals (null until the match is played).
+        description: Full-time away goals (null until played).
       - name: winner
         description: Match winner (HOME_TEAM, AWAY_TEAM, or DRAW).

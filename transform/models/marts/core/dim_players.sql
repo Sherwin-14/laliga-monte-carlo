@@ -1,10 +1,10 @@
--- Player dimension: one row per player in the scorers list, keyed by
--- football-data.org's player id. Holds the descriptive attributes (including
--- date of birth and age as of the run date); scoring measures live in
--- fct_scorers.
+-- Player dimension: one row per player in the scorers list, keyed by the
+-- deterministic md5 surrogate of football-data.org's player id. Holds the
+-- descriptive attributes (including date of birth and age as of the run
+-- date); scoring measures live in fct_scorers.
 with players as (
     select distinct
-        player_id,
+        player_id as fdorg_player_id,
         player_name,
         nationality,
         date_of_birth
@@ -16,7 +16,8 @@ as_of as (
 )
 
 select
-    players.player_id,
+    {{ surrogate_key('players.fdorg_player_id') }} as player_key,
+    players.fdorg_player_id,
     players.player_name,
     players.nationality,
     players.date_of_birth,

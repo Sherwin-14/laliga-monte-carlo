@@ -43,16 +43,20 @@ Table dim_date {
 // ---------- FACTS ----------
 
 Table fct_matches {
-  match_key varchar [pk, note: 'surrogate']
+  match_key varchar [pk, note: 'surrogate: md5(match_id)']
+  match_id int [unique, note: 'football-data.org match id (natural source key)']
   home_team_key varchar [ref: > dim_teams.team_key]
   away_team_key varchar [ref: > dim_teams.team_key]
   match_date_key int [ref: > dim_date.date_key]
-  season varchar
+  season int
   matchday int
+  utc_date timestamptz
   status varchar
   home_goals int
   away_goals int
   winner varchar
+  is_next_matchday boolean
+  is_latest_complete_matchday boolean
 }
 
 Table fct_standings {
@@ -66,6 +70,7 @@ Table fct_standings {
   goals_for int
   goals_against int
   goal_difference int
+  form varchar [note: 'last five results, oldest first (e.g. WWDWL)']
 }
 
 Table fct_scorers {

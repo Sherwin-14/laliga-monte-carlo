@@ -10,8 +10,12 @@ models:
       - name: match_id
         description: football-data.org match id.
         tests:
-          - not_null
-          - unique
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
       - name: season
         description: Season start year (e.g. 2026 for 2026/27).
         tests:

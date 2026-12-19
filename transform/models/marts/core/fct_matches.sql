@@ -74,13 +74,18 @@ flagged as (
 )
 
 select
+    {{ surrogate_key('matches.match_id') }} as match_key,
     matches.match_id,
+    {{ surrogate_key('matches.home_team_id') }} as home_team_key,
+    {{ surrogate_key('matches.away_team_id') }} as away_team_key,
+    cast(
+        strftime(matches.utc_date at time zone 'Europe/Madrid', '%Y%m%d')
+        as integer
+    ) as match_date_key,
     matches.season,
     matches.matchday,
     matches.utc_date,
     matches.status,
-    matches.home_team_id,
-    matches.away_team_id,
     matches.home_goals,
     matches.away_goals,
     matches.winner,

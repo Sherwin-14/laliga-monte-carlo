@@ -1,6 +1,48 @@
 version: 2
 
 unit_tests:
+  - name: test_standings_form_takes_last_five_finished_matches
+    description: >
+      Form is the last five finished results, oldest first, combining home and
+      away matches and ignoring unfinished fixtures.
+    model: fct_standings
+    given:
+      - input: ref('stg_fdorg__matches')
+        rows:
+          - {match_id: 1, home_team_id: 86, away_team_id: 81, utc_date: "2026-11-01 20:00:00+00", status: FINISHED, winner: HOME_TEAM}
+          - {match_id: 2, home_team_id: 90, away_team_id: 86, utc_date: "2026-11-08 20:00:00+00", status: FINISHED, winner: AWAY_TEAM}
+          - {match_id: 3, home_team_id: 86, away_team_id: 87, utc_date: "2026-11-15 20:00:00+00", status: FINISHED, winner: DRAW}
+          - {match_id: 4, home_team_id: 88, away_team_id: 86, utc_date: "2026-11-22 20:00:00+00", status: FINISHED, winner: HOME_TEAM}
+          - {match_id: 5, home_team_id: 86, away_team_id: 95, utc_date: "2026-11-29 20:00:00+00", status: FINISHED, winner: HOME_TEAM}
+          - {match_id: 6, home_team_id: 263, away_team_id: 86, utc_date: "2026-12-06 20:00:00+00", status: FINISHED, winner: AWAY_TEAM}
+          - {match_id: 7, home_team_id: 86, away_team_id: 77, utc_date: "2026-12-13 20:00:00+00", status: TIMED, winner: null}
+      - input: ref('stg_fdorg__standings')
+        rows:
+          - {team_id: 86, position: 1, points: 16}
+    expect:
+      rows:
+        - {position: 1, form: "WDLWW"}
+
+  - name: test_player_age_is_as_of_run_date
+    description: >
+      Age is whole years as of the run date, accounting for whether the
+      birthday has already occurred.
+    model: dim_players
+    overrides:
+      vars:
+        run_date: "2026-12-19"
+    given:
+      - input: ref('stg_fdorg__scorers')
+        rows:
+          - {player_id: 1, player_name: "Birthday Today", nationality: "Spain", date_of_birth: "2000-12-19"}
+          - {player_id: 2, player_name: "Birthday Tomorrow", nationality: "Spain", date_of_birth: "2000-12-20"}
+          - {player_id: 3, player_name: "Birthday Yesterday", nationality: "Spain", date_of_birth: "2000-12-18"}
+    expect:
+      rows:
+        - {fdorg_player_id: 1, age: 26}
+        - {fdorg_player_id: 2, age: 25}
+        - {fdorg_player_id: 3, age: 26}
+
   - name: test_is_next_matchday_includes_advanced_fixture
     description: >
       An advanced Matchday 23 game kicks off on 2 December, before Matchday 15

@@ -22,6 +22,6 @@ select
     away.team_name as away_team_name,
     away.team_crest as away_team_crest
 from localised
-left join {{ ref('dim_teams') }} home on localised.home_team_id = home.team_id
-left join {{ ref('dim_teams') }} away on localised.away_team_id = away.team_id
+left join {{ ref('dim_teams') }} home on localised.home_team_key = home.team_key
+left join {{ ref('dim_teams') }} away on localised.away_team_key = away.team_key
 order by match_date, kickoff_madrid

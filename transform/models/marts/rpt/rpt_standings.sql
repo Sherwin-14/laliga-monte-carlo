@@ -12,5 +12,5 @@ select
     standings.points,
     standings.form
 from {{ ref('fct_standings') }} standings
-left join {{ ref('dim_teams') }} teams on standings.team_id = teams.team_id
+left join {{ ref('dim_teams') }} teams on standings.team_key = teams.team_key
 order by standings.position

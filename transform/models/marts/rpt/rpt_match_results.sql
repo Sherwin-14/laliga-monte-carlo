@@ -15,5 +15,5 @@ select
     finished.away_goals,
     finished.winner
 from finished
-left join {{ ref('dim_teams') }} home on finished.home_team_id = home.team_id
-left join {{ ref('dim_teams') }} away on finished.away_team_id = away.team_id
+left join {{ ref('dim_teams') }} home on finished.home_team_key = home.team_key
+left join {{ ref('dim_teams') }} away on finished.away_team_key = away.team_key
