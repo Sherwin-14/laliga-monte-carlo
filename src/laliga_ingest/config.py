@@ -6,6 +6,7 @@ module under ``extractors/``.
 """
 
 WAREHOUSE_PATH = "../data/warehouse/laliga.duckdb"
+TEAM_MAPPING_PATH = "../transform/seeds/seed_team_mapping.csv"
 
 # dlt secrets TOML paths (``.dlt/secrets.toml``), namespaced by extractor.
 FDORG_API_KEY_PATH = "extractors.fdorg.api_key"

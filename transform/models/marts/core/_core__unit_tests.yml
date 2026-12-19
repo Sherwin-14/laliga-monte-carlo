@@ -37,11 +37,113 @@ unit_tests:
           - {player_id: 1, player_name: "Birthday Today", nationality: "Spain", date_of_birth: "2000-12-19"}
           - {player_id: 2, player_name: "Birthday Tomorrow", nationality: "Spain", date_of_birth: "2000-12-20"}
           - {player_id: 3, player_name: "Birthday Yesterday", nationality: "Spain", date_of_birth: "2000-12-18"}
+      - input: ref('stg_playerelo__players')
+        rows: []
     expect:
       rows:
         - {fdorg_player_id: 1, age: 26}
         - {fdorg_player_id: 2, age: 25}
         - {fdorg_player_id: 3, age: 26}
+
+  - name: test_dim_players_attaches_playerelo_enrichment
+    description: >
+      A verified PlayerElo row attaches playerelo_player_id and position to the
+      matching football-data.org player; unmatched players stay null.
+    model: dim_players
+    overrides:
+      vars:
+        run_date: "2026-12-19"
+    given:
+      - input: ref('stg_fdorg__scorers')
+        rows:
+          - {player_id: 42, player_name: "Raphinha", nationality: "Brazil", date_of_birth: "1996-12-14"}
+          - {player_id: 43, player_name: "Other Player", nationality: "Spain", date_of_birth: "2000-01-01"}
+      - input: ref('stg_playerelo__players')
+        rows:
+          - {fdorg_player_id: 42, playerelo_player_id: 1496, position: "Midfielder"}
+    expect:
+      rows:
+        - {fdorg_player_id: 43, playerelo_player_id: null, position: null}
+        - {fdorg_player_id: 42, playerelo_player_id: 1496, position: "Midfielder"}
+
+  - name: test_dim_teams_attaches_playerelo_id_from_seed
+    description: >
+      Current clubs receive their PlayerElo team id from the seed mapping;
+      historical clubs outside the seed keep a null PlayerElo id, and display
+      names stay football-data.org names.
+    model: dim_teams
+    given:
+      - input: ref('int_matches_unioned')
+        rows:
+          - {home_team_id: 81, home_team_name: "FC Barcelona", home_team_crest: "https://crests.football-data.org/81.png", away_team_id: 700, away_team_name: "Historical Club", away_team_crest: null}
+      - input: ref('seed_team_mapping')
+        rows:
+          - {fdorg_team_id: 81, playerelo_team_id: 529, team_name: "FC Barcelona", playerelo_team_name: "Barcelona"}
+      - input: ref('stg_playerelo__opportunities')
+        rows: []
+    expect:
+      rows:
+        - {fdorg_team_id: 81, playerelo_team_id: 529, team_name: "FC Barcelona"}
+        - {fdorg_team_id: 700, playerelo_team_id: null, team_name: "Historical Club"}
+
+  - name: test_dim_teams_unions_playerelo_only_destination_clubs
+    description: >
+      Destination clubs without a seeded football-data.org identity become
+      PlayerElo-only dimension rows with a fallback name and API-Football crest
+      URL; a seeded club appearing in opportunities is not duplicated.
+    model: dim_teams
+    given:
+      - input: ref('int_matches_unioned')
+        rows:
+          - {home_team_id: 81, home_team_name: "FC Barcelona", home_team_crest: "https://crests.football-data.org/81.png", away_team_id: 700, away_team_name: "Historical Club", away_team_crest: null}
+      - input: ref('seed_team_mapping')
+        rows:
+          - {fdorg_team_id: 81, playerelo_team_id: 529, team_name: "FC Barcelona", playerelo_team_name: "Barcelona"}
+      - input: ref('stg_playerelo__opportunities')
+        rows:
+          - {playerelo_team_id: 85, club_name: "Paris Saint Germain"}
+          - {playerelo_team_id: 529, club_name: "Barcelona"}
+    expect:
+      rows:
+        - {fdorg_team_id: 81, playerelo_team_id: 529, team_name: "FC Barcelona", team_crest: "https://crests.football-data.org/81.png"}
+        - {fdorg_team_id: 700, playerelo_team_id: null, team_name: "Historical Club", team_crest: null}
+        - {fdorg_team_id: null, playerelo_team_id: 85, team_name: "Paris Saint Germain", team_crest: "https://media.api-sports.io/football/teams/85.png"}
+
+  - name: test_fct_scorers_converts_market_value_to_millions
+    description: >
+      PlayerElo estimated_value (EUR) becomes market_value in EUR millions in
+      fct_scorers, with elo carried through.
+    model: fct_scorers
+    given:
+      - input: ref('stg_fdorg__scorers')
+        rows:
+          - {player_id: 42, team_id: 81, goals: 19, penalties: 2}
+      - input: ref('stg_playerelo__players')
+        rows:
+          - {fdorg_player_id: 42, elo: 2700.5, estimated_value: 49000000}
+    expect:
+      rows:
+        - {goals: 19, penalties: 2, elo: 2700.5, market_value: 49.0}
+
+  - name: test_fct_transfer_opportunities_maps_dimension_keys_and_factors
+    description: >
+      Opportunities resolve player_key and destination club_key through the
+      player and team dimensions and carry all recommendation fields and
+      factor breakdown columns.
+    model: fct_transfer_opportunities
+    given:
+      - input: ref('stg_playerelo__opportunities')
+        rows:
+          - {fdorg_player_id: 42, playerelo_player_id: 1496, opportunity_rank: 1, playerelo_team_id: 85, score: 82.1, fit_score: 82.1, affordability: 1.0, capacity: 123000000.0, affordability_label: null, classification: "upgrade", open_slot: false, weak_starter: false, role_label: "basis", reasons: "upgrades the starter (+241 Elo)", reason: "upgrades the starter (+241 Elo)", step: -228.4, band: "stap_terug", success_fit_weight: 0.28, success_fit_value: 0.9, success_fit_contribution: 19.9, style_contribution: 8.2}
+      - input: ref('dim_players')
+        rows:
+          - {player_key: "player-key-42", fdorg_player_id: 42}
+      - input: ref('dim_teams')
+        rows:
+          - {team_key: "club-key-85", playerelo_team_id: 85}
+    expect:
+      rows:
+        - {player_key: "player-key-42", club_key: "club-key-85", opportunity_rank: 1, score: 82.1, fit_score: 82.1, affordability: 1.0, capacity: 123000000.0, classification: "upgrade", open_slot: false, weak_starter: false, role_label: "basis", reason: "upgrades the starter (+241 Elo)", step: -228.4, band: "stap_terug", success_fit_weight: 0.28, success_fit_contribution: 19.9, style_contribution: 8.2}
 
   - name: test_is_next_matchday_includes_advanced_fixture
     description: >

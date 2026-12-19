@@ -3,15 +3,19 @@ version: 2
 models:
   - name: dim_teams
     description: >
-      Conformed team dimension — the single source of truth for team identity.
-      One row per team, keyed by the deterministic md5 surrogate team_key of
-      football-data.org's stable team id (fdorg_team_id), extracted from the
-      full match history (so it includes relegated teams from the three prior
-      seasons). Facts and report marts join this on team_key for the team name
-      and crest.
+      Conformed team dimension — the single source of truth for team identity,
+      containing every club referenced by a fact. La Liga clubs come from
+      football-data.org match history (including relegated clubs from the three
+      prior seasons) and keep football-data.org names and crests; the seed
+      crosswalk attaches their PlayerElo team id. PlayerElo-only destination
+      clubs (from transfer opportunities) are unioned in with a namespaced
+      surrogate key, PlayerElo name fallback, and API-Football crest URL
+      fallback. football-data.org always wins when both sources describe a club.
     columns:
       - name: team_key
-        description: Surrogate key — md5 of fdorg_team_id.
+        description: >
+          Surrogate key — md5(fdorg_team_id) for La Liga clubs, or
+          md5('playerelo:' || playerelo_team_id) for PlayerElo-only clubs.
         tests:
           - not_null:
               config:
@@ -20,27 +24,41 @@ models:
               config:
                 severity: error
       - name: fdorg_team_id
-        description: football-data.org team id (natural key).
+        description: >
+          football-data.org team id (natural key); null for PlayerElo-only
+          destination clubs.
         tests:
-          - not_null:
+          - unique:
               config:
                 severity: error
+      - name: playerelo_team_id
+        description: >
+          PlayerElo (API-Football) team id: from seed_team_mapping for current
+          La Liga clubs, or from PlayerElo opportunities for destination-only
+          clubs. Null for historical football-data.org clubs outside the seed.
+        tests:
           - unique:
               config:
                 severity: error
       - name: team_name
-        description: Team name.
+        description: >
+          Team name. football-data.org when the club exists there; PlayerElo
+          fallback only for PlayerElo-only destination clubs.
         tests:
           - not_null
       - name: team_crest
-        description: Club crest image URL.
+        description: >
+          Club crest image URL. football-data.org crest when present; otherwise
+          the public API-Football crest URL for PlayerElo clubs (null for
+          historical clubs with neither).
   - name: dim_players
     description: >
       Player dimension — the descriptive attributes for players in the scorers
       list, keyed by the deterministic md5 surrogate player_key of
       football-data.org's player id (fdorg_player_id). Scoring measures live in
-      fct_scorers; the Pichichi report joins this for name, nationality, and
-      age as of the run date.
+      fct_scorers; the Pichichi report joins this for name, nationality,
+      position, and age as of the run date. PlayerElo identity and position are
+      nullable enrichment: unresolved players survive with fdorg data only.
     columns:
       - name: player_key
         description: Surrogate key — md5 of fdorg_player_id.
@@ -60,10 +78,20 @@ models:
           - unique:
               config:
                 severity: error
+      - name: playerelo_player_id
+        description: >
+          Verified PlayerElo (API-Football) player id; null when unresolved or
+          never enriched.
+        tests:
+          - unique:
+              config:
+                severity: error
       - name: player_name
         description: Player's full name.
         tests:
           - not_null
+      - name: position
+        description: Player position from PlayerElo (nullable enrichment).
       - name: nationality
         description: Player's nationality.
       - name: date_of_birth
@@ -266,7 +294,8 @@ models:
       Scorers fact: one row per player with season-to-date scoring measures,
       keyed by player_key with team_key for the player's current club. Player
       and team attributes are joined in from dim_players and dim_teams by the
-      Pichichi report.
+      Pichichi report. PlayerElo measures are nullable enrichment: null when a
+      player was unresolved.
     columns:
       - name: player_key
         description: Player surrogate key (FK to dim_players.player_key).
@@ -299,3 +328,139 @@ models:
         description: Goals scored in the current season.
       - name: penalties
         description: Goals scored from penalties.
+      - name: elo
+        description: PlayerElo individual Elo rating (nullable enrichment).
+      - name: market_value
+        description: >
+          PlayerElo computed market value in EUR millions (nullable enrichment).
+  - name: fct_transfer_opportunities
+    description: >
+      Transfer opportunities fact: one row per verified scorer and destination
+      club from PlayerElo's opportunities shortlist, keyed by player_key and
+      club_key. Includes every factor from the PlayerElo opportunity breakdown
+      (weight, value, contribution) plus capacity, role, flags, and reasons.
+    columns:
+      - name: player_key
+        description: Player surrogate key (FK to dim_players.player_key).
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              arguments:
+                to: ref('dim_players')
+                field: player_key
+              config:
+                severity: error
+      - name: club_key
+        description: Destination club surrogate key (FK to dim_teams.team_key).
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              arguments:
+                to: ref('dim_teams')
+                field: team_key
+              config:
+                severity: error
+      - name: playerelo_player_id
+        description: PlayerElo (API-Football) player id.
+      - name: playerelo_team_id
+        description: PlayerElo (API-Football) destination club id.
+      - name: opportunity_rank
+        description: PlayerElo destination rank for the player.
+      - name: score
+        description: Overall opportunity score.
+        tests:
+          - not_null
+      - name: fit_score
+        description: Pure transfer-fit score.
+        tests:
+          - not_null
+      - name: affordability
+        description: Affordability ratio.
+      - name: capacity
+        description: Club spending capacity.
+      - name: affordability_label
+        description: Affordability label (nullable).
+      - name: classification
+        description: Move classification (upgrade or rotation).
+        tests:
+          - not_null
+      - name: open_slot
+        description: Whether the destination has an open slot.
+      - name: weak_starter
+        description: Whether the destination has a weak starter at the position.
+      - name: role_label
+        description: PlayerElo role label.
+      - name: reasons
+        description: All recommendation reasons joined with semicolons.
+      - name: reason
+        description: Leading one-line reason.
+      - name: step
+        description: Elo step (positive or negative).
+      - name: band
+        description: PlayerElo step band code.
+      - name: success_fit_weight
+        description: Success-fit factor weight.
+      - name: success_fit_value
+        description: Success-fit factor value.
+      - name: success_fit_contribution
+        description: Success-fit factor contribution.
+      - name: level_fit_weight
+        description: Level-fit factor weight.
+      - name: level_fit_value
+        description: Level-fit factor value.
+      - name: level_fit_contribution
+        description: Level-fit factor contribution.
+      - name: gap_weight
+        description: Gap factor weight.
+      - name: gap_value
+        description: Gap factor value.
+      - name: gap_contribution
+        description: Gap factor contribution.
+      - name: role_fit_weight
+        description: Role-fit factor weight.
+      - name: role_fit_value
+        description: Role-fit factor value.
+      - name: role_fit_contribution
+        description: Role-fit factor contribution.
+      - name: playing_time_weight
+        description: Playing-time factor weight.
+      - name: playing_time_value
+        description: Playing-time factor value.
+      - name: playing_time_contribution
+        description: Playing-time factor contribution.
+      - name: style_weight
+        description: Style factor weight.
+      - name: style_value
+        description: Style factor value.
+      - name: style_contribution
+        description: Style factor contribution.
+      - name: opportunity_player_age
+        description: Player age reported in the opportunities response.
+      - name: opportunity_player_position
+        description: Player position reported in the opportunities response.
+      - name: opportunity_player_current_club
+        description: Player current club reported in the opportunities response.
+      - name: opportunity_player_current_club_id
+        description: Player current club id reported in the opportunities response.
+      - name: opportunity_player_elo
+        description: Player Elo reported in the opportunities response.
+      - name: opportunity_player_value
+        description: Player value reported in the opportunities response.
+      - name: opportunity_player_estimated_value
+        description: Player estimated value reported in the opportunities response.
+      - name: opportunity_player_league
+        description: Player league reported in the opportunities response.
+      - name: meta_n_clubs
+        description: Number of clubs in the opportunities shortlist.
+      - name: meta_generated_label
+        description: Opportunity generation label from PlayerElo meta.
+      - name: meta_knob
+        description: Opportunity knob code from PlayerElo meta.
+      - name: meta_knob_label
+        description: Opportunity knob label from PlayerElo meta.
+      - name: disclaimer
+        description: PlayerElo opportunity disclaimer text.

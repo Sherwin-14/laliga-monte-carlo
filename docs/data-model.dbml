@@ -23,11 +23,11 @@ Table dim_players {
 }
 
 Table dim_teams {
-  team_key varchar [pk, note: 'surrogate: md5(fdorg_team_id)']
-  fdorg_team_id int [unique, note: 'identity key — football-data.org (La Liga clubs)']
-  playerelo_team_id int [unique, note: 'enrichment key — nullable (null = not resolved in PlayerElo)']
-  team_name varchar
-  team_crest varchar
+  team_key varchar [pk, note: 'surrogate: md5(fdorg_team_id) or md5(\'playerelo:\' || playerelo_team_id)']
+  fdorg_team_id int [unique, note: 'football-data.org identity — null for PlayerElo-only destination clubs']
+  playerelo_team_id int [unique, note: 'PlayerElo identity — nullable for historical fdorg clubs outside seed']
+  team_name varchar [note: 'football-data.org display name; PlayerElo fallback only when no fdorg identity']
+  team_crest varchar [note: 'football-data.org crest; API-Football URL fallback for PlayerElo-only clubs']
 }
 
 Table dim_date {
@@ -85,11 +85,51 @@ Table fct_scorers {
 Table fct_transfer_opportunities {
   player_key varchar [pk, ref: > dim_players.player_key]
   club_key varchar [pk, ref: > dim_teams.team_key, note: 'destination club']
+  playerelo_player_id int
+  playerelo_team_id int
+  opportunity_rank int [note: 'PlayerElo destination rank for the player']
   score float
   fit_score float
-  affordability varchar
+  affordability float [note: 'affordability ratio (0-1)']
+  capacity float [note: 'club spending capacity']
+  affordability_label varchar [note: 'nullable label']
   classification varchar [note: 'upgrade / rotation']
-  step varchar
-  reason varchar
-  band varchar
+  open_slot boolean
+  weak_starter boolean
+  role_label varchar [note: 'PlayerElo role label']
+  reasons varchar [note: 'all reasons joined with semicolons']
+  reason varchar [note: 'leading one-line reason']
+  step float [note: 'Elo step delta']
+  band varchar [note: 'step band code (stap_omhoog / zijwaarts / stap_terug)']
+  success_fit_weight float
+  success_fit_value float
+  success_fit_contribution float
+  level_fit_weight float
+  level_fit_value float
+  level_fit_contribution float
+  gap_weight float
+  gap_value float
+  gap_contribution float
+  role_fit_weight float
+  role_fit_value float
+  role_fit_contribution float
+  playing_time_weight float
+  playing_time_value float
+  playing_time_contribution float
+  style_weight float
+  style_value float
+  style_contribution float
+  opportunity_player_age int
+  opportunity_player_position varchar
+  opportunity_player_current_club varchar
+  opportunity_player_current_club_id int
+  opportunity_player_elo float
+  opportunity_player_value float
+  opportunity_player_estimated_value float
+  opportunity_player_league varchar
+  meta_n_clubs int
+  meta_generated_label varchar
+  meta_knob varchar
+  meta_knob_label varchar
+  disclaimer varchar
 }

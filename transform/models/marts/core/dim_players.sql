@@ -1,14 +1,26 @@
 -- Player dimension: one row per player in the scorers list, keyed by the
--- deterministic md5 surrogate of football-data.org's player id. Holds the
--- descriptive attributes (including date of birth and age as of the run
--- date); scoring measures live in fct_scorers.
-with players as (
-    select distinct
-        player_id as fdorg_player_id,
-        player_name,
-        nationality,
-        date_of_birth
-    from {{ ref('stg_fdorg__scorers') }}
+-- deterministic md5 surrogate of football-data.org's player id. PlayerElo
+-- enrichment (playerelo_player_id, position) is nullable; unresolved players
+-- survive with football-data.org data only.
+with scorers as (
+    select * from {{ ref('stg_fdorg__scorers') }}
+),
+
+playerelo as (
+    select * from {{ ref('stg_playerelo__players') }}
+),
+
+players as (
+    select
+        scorers.player_id as fdorg_player_id,
+        playerelo.playerelo_player_id,
+        scorers.player_name,
+        playerelo.position,
+        scorers.nationality,
+        scorers.date_of_birth
+    from scorers
+    left join playerelo
+        on scorers.player_id = playerelo.fdorg_player_id
 ),
 
 as_of as (
@@ -18,7 +30,9 @@ as_of as (
 select
     {{ surrogate_key('players.fdorg_player_id') }} as player_key,
     players.fdorg_player_id,
+    players.playerelo_player_id,
     players.player_name,
+    players.position,
     players.nationality,
     players.date_of_birth,
     -- Whole-year age as of the run date, birthday-aware (not a naive year difference).

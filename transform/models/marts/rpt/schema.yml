@@ -42,18 +42,24 @@ models:
   - name: rpt_scorers
     description: >
       Every La Liga scorer this season, ranked by goals (then player name). One
-      row per player, with player attributes (including age) joined in from
-      dim_players and the team name from dim_teams. This is the single table
-      the Pichichi page reads.
+      row per player, with player attributes and PlayerElo enrichment joined in
+      from dim_players, dim_teams and fct_scorers. This is the single table the
+      Pichichi page reads.
     columns:
       - name: scorer_rank
         description: 1-based rank by goals desc, then player name.
+        tests:
+          - not_null
+      - name: player_key
+        description: Player surrogate key (links to transfer opportunities).
         tests:
           - not_null
       - name: player_name
         description: Player's full name.
       - name: team_name
         description: Player's club name (joined from dim_teams).
+      - name: position
+        description: Player position from PlayerElo (nullable enrichment).
       - name: nationality
         description: Player's nationality.
       - name: age
@@ -62,6 +68,54 @@ models:
         description: Goals scored in the current season.
       - name: penalties
         description: Goals scored from penalties (null when the source omits it).
+      - name: elo
+        description: PlayerElo individual Elo rating (nullable enrichment).
+      - name: market_value
+        description: >
+          PlayerElo computed market value in EUR millions (nullable enrichment).
+  - name: rpt_transfer_opportunities
+    description: >
+      Lean presentation-layer transfer recommendations: one row per player and
+      destination club, ranked by fit_score within each player. Full opportunity
+      factors and metadata stay in fct_transfer_opportunities for drill-through
+      and analysis. This is the table the recommendation table reads.
+    columns:
+      - name: player_key
+        description: Player surrogate key (drill-through key).
+        tests:
+          - not_null
+      - name: player_name
+        description: Player's full name (football-data.org).
+        tests:
+          - not_null
+      - name: club_key
+        description: Destination club surrogate key (drill-through key).
+        tests:
+          - not_null
+      - name: club_name
+        description: >
+          Destination club display name (football-data.org when available,
+          PlayerElo fallback for non-La Liga clubs).
+        tests:
+          - not_null
+      - name: club_crest
+        description: Destination club crest image URL.
+      - name: fit_rank
+        description: 1-based rank by fit_score desc within each player.
+        tests:
+          - not_null
+      - name: score
+        description: Overall opportunity score.
+      - name: fit_score
+        description: Pure transfer-fit score.
+      - name: classification
+        description: Move classification (upgrade or rotation).
+      - name: step
+        description: Elo step (positive or negative).
+      - name: band
+        description: PlayerElo step band code.
+      - name: reason
+        description: One-line recommendation reason.
   - name: rpt_match_results
     description: >
       Finished La Liga results across the current season and the three before

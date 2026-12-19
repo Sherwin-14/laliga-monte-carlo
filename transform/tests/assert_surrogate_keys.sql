@@ -5,7 +5,19 @@ with failures as (
         'dim_teams' as model_name,
         count(*) as failing_rows
     from {{ ref('dim_teams') }}
-    where team_key is distinct from {{ surrogate_key('fdorg_team_id') }}
+    where (
+            fdorg_team_id is not null
+            and team_key is distinct from {{ surrogate_key('fdorg_team_id') }}
+        )
+        or (
+            fdorg_team_id is null
+            and (
+                playerelo_team_id is null
+                or team_key is distinct from md5(
+                    'playerelo:' || cast(playerelo_team_id as varchar)
+                )
+            )
+        )
 
     union all
 

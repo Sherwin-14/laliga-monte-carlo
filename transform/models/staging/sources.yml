@@ -143,3 +143,180 @@ sources:
             description: Full-time away goals (null until the match is played).
           - name: winner
             description: Match winner (HOME_TEAM, AWAY_TEAM, or DRAW).
+  - name: playerelo
+    description: >
+      Raw tables loaded by dlt from PlayerElo into the `raw` schema of the
+      DuckDB warehouse. Enrichment only: PlayerElo data supplements the
+      football-data.org ledger.
+    schema: raw
+    tables:
+      - name: clubs
+        identifier: playerelo_clubs
+        description: Team Elo for the mapped La Liga clubs.
+        columns:
+          - name: playerelo_team_id
+            description: PlayerElo (API-Football) team id.
+          - name: playerelo_club_name
+            description: PlayerElo club name (verification only).
+          - name: team_elo
+            description: PlayerElo Team Elo rating.
+          - name: league_name
+            description: League name reported by PlayerElo.
+          - name: last_played
+            description: Last played date reported by PlayerElo.
+      - name: players
+        identifier: playerelo_players
+        description: >
+          Verified PlayerElo value and style rows for the top scorers, carrying
+          the football-data.org player/team ids alongside the PlayerElo id.
+        columns:
+          - name: fdorg_player_id
+            description: football-data.org player id.
+          - name: fdorg_team_id
+            description: football-data.org team id.
+          - name: fdorg_player_name
+            description: football-data.org player name.
+          - name: fdorg_team_name
+            description: football-data.org team name.
+          - name: goals
+            description: Season goals from football-data.org.
+          - name: playerelo_player_id
+            description: PlayerElo (API-Football) player id, as text from source.
+          - name: playerelo_player_name
+            description: PlayerElo player name (verification only).
+          - name: playerelo_team
+            description: PlayerElo current club name.
+          - name: playerelo_league
+            description: PlayerElo current league name.
+          - name: elo
+            description: PlayerElo individual Elo rating.
+          - name: estimated_value
+            description: PlayerElo computed market value in EUR.
+          - name: age
+            description: Age reported by PlayerElo.
+          - name: position
+            description: Player position reported by PlayerElo.
+          - name: style_label
+            description: PlayerElo playing-style label.
+          - name: style_pos
+            description: PlayerElo position code.
+          - name: style_possession
+            description: Playing-style radar - possession.
+          - name: style_chance_creation
+            description: Playing-style radar - chance creation.
+          - name: style_attacking
+            description: Playing-style radar - attacking.
+          - name: style_dribbling
+            description: Playing-style radar - dribbling.
+          - name: style_pressing_duels
+            description: Playing-style radar - pressing and duels.
+          - name: style_discipline
+            description: Playing-style radar - discipline.
+      - name: opportunities
+        identifier: playerelo_players__clubs
+        description: >
+          Nested destination-club shortlist loaded by dlt as a child table of
+          playerelo_players. One row per player and destination club.
+        columns:
+          - name: fdorg_player_id
+            description: football-data.org player id.
+          - name: playerelo_player_id
+            description: PlayerElo player id.
+          - name: playerelo_player_name
+            description: PlayerElo player name.
+          - name: fdorg_player_name
+            description: football-data.org player name.
+          - name: rank
+            description: PlayerElo destination rank.
+          - name: playerelo_team_id
+            description: PlayerElo (API-Football) destination club id.
+          - name: club_name
+            description: Destination club name reported by PlayerElo.
+          - name: score
+            description: Overall opportunity score.
+          - name: fit_score
+            description: Pure transfer-fit score.
+          - name: affordability
+            description: Affordability ratio.
+          - name: capacity
+            description: Club spending capacity.
+          - name: affordability_label
+            description: Affordability label (nullable).
+          - name: classification
+            description: Move classification (upgrade / rotation).
+          - name: open_slot
+            description: Whether the destination has an open slot.
+          - name: weak_starter
+            description: Whether the destination has a weak starter at the position.
+          - name: role_label
+            description: PlayerElo role label.
+          - name: reason
+            description: Leading one-line reason.
+          - name: reasons
+            description: All reasons joined with semicolons.
+          - name: step
+            description: Elo step (positive or negative).
+          - name: band
+            description: PlayerElo step band code.
+          - name: success_fit_weight
+            description: Success-fit factor weight.
+          - name: success_fit_value
+            description: Success-fit factor value.
+          - name: success_fit_contribution
+            description: Success-fit factor contribution.
+          - name: level_fit_weight
+            description: Level-fit factor weight.
+          - name: level_fit_value
+            description: Level-fit factor value.
+          - name: level_fit_contribution
+            description: Level-fit factor contribution.
+          - name: gap_weight
+            description: Gap factor weight.
+          - name: gap_value
+            description: Gap factor value.
+          - name: gap_contribution
+            description: Gap factor contribution.
+          - name: role_fit_weight
+            description: Role-fit factor weight.
+          - name: role_fit_value
+            description: Role-fit factor value.
+          - name: role_fit_contribution
+            description: Role-fit factor contribution.
+          - name: playing_time_weight
+            description: Playing-time factor weight.
+          - name: playing_time_value
+            description: Playing-time factor value.
+          - name: playing_time_contribution
+            description: Playing-time factor contribution.
+          - name: style_weight
+            description: Style factor weight.
+          - name: style_value
+            description: Style factor value.
+          - name: style_contribution
+            description: Style factor contribution.
+          - name: opportunity_player_age
+            description: Player age reported in the opportunities response.
+          - name: opportunity_player_position
+            description: Player position reported in the opportunities response.
+          - name: opportunity_player_current_club
+            description: Player current club reported in the opportunities response.
+          - name: opportunity_player_current_club_id
+            description: Player current club id reported in the opportunities response.
+          - name: opportunity_player_elo
+            description: Player Elo reported in the opportunities response.
+          - name: opportunity_player_value
+            description: Player value reported in the opportunities response.
+          - name: opportunity_player_estimated_value
+            description: Player estimated value reported in the opportunities response.
+          - name: opportunity_player_league
+            description: Player league reported in the opportunities response.
+          - name: meta_n_clubs
+            description: Number of clubs in the opportunities shortlist.
+          - name: meta_generated_label
+            description: Opportunity generation label from PlayerElo meta.
+          - name: meta_knob
+            description: Opportunity knob code from PlayerElo meta.
+          - name: meta_knob_label
+            description: Opportunity knob label from PlayerElo meta.
+          - name: disclaimer
+            description: PlayerElo opportunity disclaimer text.

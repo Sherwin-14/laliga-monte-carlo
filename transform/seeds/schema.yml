@@ -1,0 +1,42 @@
+version: 2
+
+seeds:
+  - name: seed_team_mapping
+    description: >
+      Human-verified crosswalk between football-data.org and PlayerElo club
+      ids for the current La Liga season. football-data.org is the identity
+      and display source; PlayerElo names are kept only for verification and
+      matching. Update this seed when a club is promoted or relegated.
+    columns:
+      - name: fdorg_team_id
+        description: football-data.org team id (identity key).
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
+          - relationships:
+              arguments:
+                to: ref('dim_teams')
+                field: fdorg_team_id
+              config:
+                severity: error
+      - name: playerelo_team_id
+        description: PlayerElo (API-Football) team id (enrichment key).
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
+      - name: team_name
+        description: football-data.org club name (display name).
+        tests:
+          - not_null
+      - name: playerelo_team_name
+        description: PlayerElo club name (verification only, never displayed).
+        tests:
+          - not_null

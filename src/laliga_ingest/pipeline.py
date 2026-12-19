@@ -5,13 +5,23 @@ from datetime import date
 
 import dlt
 
-from laliga_ingest.config import FDORG_API_KEY_PATH, WAREHOUSE_PATH
+from laliga_ingest.config import (
+    FDORG_API_KEY_PATH,
+    PLAYERELO_API_KEY_PATH,
+    TEAM_MAPPING_PATH,
+    WAREHOUSE_PATH,
+)
 from laliga_ingest.exceptions import ConfigError
-from laliga_ingest.extractors.fdorg import load_all
+from laliga_ingest.extractors.fdorg import load_all as load_fdorg
+from laliga_ingest.extractors.playerelo import load_all as load_playerelo
 
 
-def read_fdorg_api_key() -> str:
-    """Return the football-data.org key from dlt's secrets.
+def read_api_key(secret_path: str, source_name: str) -> str:
+    """Return an API key from dlt's secrets, failing when it is missing.
+
+    Args:
+        secret_path: dlt secrets path (e.g. ``extractors.fdorg.api_key``).
+        source_name: Human-readable source name for the error message.
 
     Returns:
         The API key string.
@@ -19,17 +29,18 @@ def read_fdorg_api_key() -> str:
     Raises:
         ConfigError: If the key is not set in ``src/.dlt/secrets.toml``.
     """
-    key = dlt.secrets.get(FDORG_API_KEY_PATH)
+    key = dlt.secrets.get(secret_path)
     if not key:
-        raise ConfigError(f"{FDORG_API_KEY_PATH} is not set in src/.dlt/secrets.toml")
+        raise ConfigError(f"{secret_path} ({source_name}) is not set in src/.dlt/secrets.toml")
     return key
 
 
 def main() -> None:
-    """Run the current-season ingestion steps."""
-    api_key = read_fdorg_api_key()
-    today = date.today()
-    load_all(api_key, WAREHOUSE_PATH, today)
+    """Run the current-season ingestion steps for both sources."""
+    fdorg_api_key = read_api_key(FDORG_API_KEY_PATH, "football-data.org")
+    playerelo_api_key = read_api_key(PLAYERELO_API_KEY_PATH, "PlayerElo")
+    load_fdorg(fdorg_api_key, WAREHOUSE_PATH, date.today())
+    load_playerelo(playerelo_api_key, WAREHOUSE_PATH, TEAM_MAPPING_PATH)
 
 
 if __name__ == "__main__":
