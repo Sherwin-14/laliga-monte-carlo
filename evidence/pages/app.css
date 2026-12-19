@@ -307,19 +307,22 @@
 	filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 
-/* "Data update time" footer — a readable bar pinned to the bottom of every page. */
+/* "Data update time" footer — a small, distinct pill pinned bottom-right. */
 .last-updated-footer {
 	position: fixed;
-	bottom: 0;
-	left: 0;
-	right: 0;
+	bottom: 0.75rem;
+	right: 1rem;
 	z-index: 9999;
-	padding: 0.5rem 1rem;
-	background: #111827;
+	padding: 0.3rem 0.75rem;
+	border-radius: 9999px;
+	background: rgba(17, 24, 39, 0.88);
 	color: #ffffff;
-	font-size: 0.875rem;
-	font-weight: 600;
-	text-align: center;
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+	text-align: right;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+	backdrop-filter: blur(4px);
 }
 
 @media print {
