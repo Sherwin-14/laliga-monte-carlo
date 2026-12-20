@@ -31,6 +31,11 @@ select
     {{ surrogate_key('players.fdorg_player_id') }} as player_key,
     players.fdorg_player_id,
     players.playerelo_player_id,
+    case
+        when players.playerelo_player_id is not null
+            then 'https://media.api-sports.io/football/players/'
+                || cast(players.playerelo_player_id as varchar) || '.png'
+    end as player_image_url,
     players.player_name,
     players.position,
     players.nationality,

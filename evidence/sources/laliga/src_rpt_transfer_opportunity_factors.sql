@@ -1,0 +1,1 @@
+FROM marts.rpt_transfer_opportunity_factors

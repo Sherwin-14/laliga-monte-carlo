@@ -15,6 +15,7 @@ Table dim_players {
   player_key varchar [pk, note: 'surrogate: md5(fdorg_player_id)']
   fdorg_player_id int [unique, note: 'identity key — football-data.org, always present']
   playerelo_player_id int [unique, note: 'enrichment key — nullable, null = not resolved in PlayerElo']
+  player_image_url varchar [note: 'API-Football headshot URL derived from playerelo_player_id — nullable']
   player_name varchar
   position varchar [note: 'PlayerElo-only — nullable (Attacker / Midfielder / ...)']
   age int [note: 'derived from date_of_birth — always present']

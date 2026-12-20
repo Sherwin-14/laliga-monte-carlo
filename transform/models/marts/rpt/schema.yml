@@ -58,8 +58,6 @@ models:
         description: Player's full name.
       - name: team_name
         description: Player's club name (joined from dim_teams).
-      - name: position
-        description: Player position from PlayerElo (nullable enrichment).
       - name: nationality
         description: Player's nationality.
       - name: age
@@ -76,9 +74,9 @@ models:
   - name: rpt_transfer_opportunities
     description: >
       Lean presentation-layer transfer recommendations: one row per player and
-      destination club, ranked by fit_score within each player. Full opportunity
-      factors and metadata stay in fct_transfer_opportunities for drill-through
-      and analysis. This is the table the recommendation table reads.
+      destination club, ordered by score desc within each player. Full
+      opportunity factors and metadata stay in fct_transfer_opportunities for
+      drill-through and analysis.
     columns:
       - name: player_key
         description: Player surrogate key (drill-through key).
@@ -88,6 +86,10 @@ models:
         description: Player's full name (football-data.org).
         tests:
           - not_null
+      - name: player_image_url
+        description: >
+          Player headshot URL joined from dim_players (derived from PlayerElo /
+          API-Football id); nullable when no PlayerElo match exists.
       - name: club_key
         description: Destination club surrogate key (drill-through key).
         tests:
@@ -100,22 +102,54 @@ models:
           - not_null
       - name: club_crest
         description: Destination club crest image URL.
-      - name: fit_rank
-        description: 1-based rank by fit_score desc within each player.
-        tests:
-          - not_null
       - name: score
-        description: Overall opportunity score.
+        description: Overall opportunity score (fit score discounted by affordability).
       - name: fit_score
-        description: Pure transfer-fit score.
+        description: Pure transfer-fit score from PlayerElo's weighted factors.
+      - name: affordability
+        description: Affordability ratio (0-1) used to discount the fit score.
+      - name: other_adjustment
+        description: >
+          Remaining fit-score contribution not shown in the five-factor
+          drill-through (PlayerElo squad-gap adjustment).
       - name: classification
         description: Move classification (upgrade or rotation).
+      - name: step_direction
+        description: >
+          Career-step direction derived from PlayerElo band: Step up
+          (stap_omhoog), Sideways (zijwaarts), or Downgrade (stap_terug).
       - name: step
         description: Elo step (positive or negative).
-      - name: band
-        description: PlayerElo step band code.
       - name: reason
         description: One-line recommendation reason.
+  - name: rpt_transfer_opportunity_factors
+    description: >
+      Long-format opportunity factors for drill-through charts: one row per
+      player, destination club, and factor, carrying weight, value, and
+      contribution.
+    columns:
+      - name: player_key
+        description: Player surrogate key.
+        tests:
+          - not_null
+      - name: player_name
+        description: Player's full name (football-data.org).
+      - name: club_key
+        description: Destination club surrogate key.
+        tests:
+          - not_null
+      - name: club_name
+        description: Destination club display name.
+      - name: factor_order
+        description: Stable display order (1-5).
+      - name: factor_key
+        description: Factor machine key (e.g. success_fit).
+      - name: factor_name
+        description: Factor display name (e.g. Success fit).
+      - name: weight
+        description: Factor weight in the overall score.
+      - name: contribution
+        description: Factor contribution points on the 0-100 score scale.
   - name: rpt_match_results
     description: >
       Finished La Liga results across the current season and the three before

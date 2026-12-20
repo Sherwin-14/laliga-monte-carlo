@@ -7,7 +7,6 @@ with scorers as (
         fct_scorers.elo,
         fct_scorers.market_value,
         players.player_name,
-        players.position,
         players.nationality,
         players.age,
         teams.team_name
@@ -30,7 +29,6 @@ select
     player_key,
     player_name,
     team_name,
-    position,
     nationality,
     age,
     goals,

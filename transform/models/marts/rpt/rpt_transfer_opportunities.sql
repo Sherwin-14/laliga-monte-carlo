@@ -5,7 +5,8 @@ with opportunities as (
 players as (
     select
         player_key,
-        player_name
+        player_name,
+        player_image_url
     from {{ ref('dim_players') }}
 ),
 
@@ -15,47 +16,31 @@ clubs as (
         team_name,
         team_crest
     from {{ ref('dim_teams') }}
-),
-
-ranked as (
-    select
-        opportunities.player_key,
-        players.player_name,
-        opportunities.club_key,
-        clubs.team_name as club_name,
-        clubs.team_crest as club_crest,
-        row_number() over (
-            partition by opportunities.player_key
-            order by
-                opportunities.fit_score desc,
-                opportunities.opportunity_rank asc,
-                clubs.team_name asc
-        ) as fit_rank,
-        opportunities.score,
-        opportunities.fit_score,
-        opportunities.classification,
-        opportunities.step,
-        opportunities.band,
-        opportunities.reason
-    from opportunities
-    left join players
-        on opportunities.player_key = players.player_key
-    left join clubs
-        on opportunities.club_key = clubs.team_key
 )
 
 select
-    player_key,
-    player_name,
-    club_key,
-    club_name,
-    club_crest,
-    fit_rank,
-    score,
-    fit_score,
-    classification,
-    step,
-    band,
-    reason
-from ranked
-order by player_name, fit_rank
+    opportunities.player_key,
+    players.player_name,
+    players.player_image_url,
+    opportunities.club_key,
+    clubs.team_name as club_name,
+    clubs.team_crest as club_crest,
+    opportunities.score,
+    opportunities.fit_score,
+    opportunities.affordability,
+    coalesce(opportunities.gap_contribution, 0) as other_adjustment,
+    opportunities.classification,
+    case opportunities.band
+        when 'stap_omhoog' then 'Step up'
+        when 'zijwaarts' then 'Sideways'
+        when 'stap_terug' then 'Downgrade'
+        else opportunities.band
+    end as step_direction,
+    opportunities.step,
+    opportunities.reason
+from opportunities
+left join players
+    on opportunities.player_key = players.player_key
+left join clubs
+    on opportunities.club_key = clubs.team_key
+order by players.player_name, opportunities.score desc, clubs.team_name

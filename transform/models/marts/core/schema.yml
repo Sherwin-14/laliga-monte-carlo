@@ -86,6 +86,11 @@ models:
           - unique:
               config:
                 severity: error
+      - name: player_image_url
+        description: >
+          Public API-Football player headshot URL derived from
+          playerelo_player_id; null when the player is not resolved in
+          PlayerElo.
       - name: player_name
         description: Player's full name.
         tests:
