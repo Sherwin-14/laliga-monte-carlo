@@ -28,15 +28,7 @@ select
     opportunities.score,
     opportunities.fit_score,
     opportunities.affordability,
-    coalesce(opportunities.gap_contribution, 0) as other_adjustment,
     opportunities.classification,
-    case opportunities.band
-        when 'stap_omhoog' then 'Step up'
-        when 'zijwaarts' then 'Sideways'
-        when 'stap_terug' then 'Downgrade'
-        else opportunities.band
-    end as step_direction,
-    opportunities.step,
     opportunities.reason
 from opportunities
 left join players

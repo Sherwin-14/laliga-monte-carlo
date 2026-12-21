@@ -108,18 +108,10 @@ models:
         description: Pure transfer-fit score from PlayerElo's weighted factors.
       - name: affordability
         description: Affordability ratio (0-1) used to discount the fit score.
-      - name: other_adjustment
-        description: >
-          Remaining fit-score contribution not shown in the five-factor
-          drill-through (PlayerElo squad-gap adjustment).
       - name: classification
-        description: Move classification (upgrade or rotation).
-      - name: step_direction
         description: >
-          Career-step direction derived from PlayerElo band: Step up
-          (stap_omhoog), Sideways (zijwaarts), or Downgrade (stap_terug).
-      - name: step
-        description: Elo step (positive or negative).
+          Destination squad role: upgrade (would improve the current starter),
+          rotation, or deep.
       - name: reason
         description: One-line recommendation reason.
   - name: rpt_transfer_opportunity_factors
@@ -141,15 +133,21 @@ models:
       - name: club_name
         description: Destination club display name.
       - name: factor_order
-        description: Stable display order (1-5).
+        description: Stable display order (1-6).
       - name: factor_key
         description: Factor machine key (e.g. success_fit).
       - name: factor_name
         description: Factor display name (e.g. Success fit).
       - name: weight
-        description: Factor weight in the overall score.
+        description: >
+          PlayerElo relative factor weight before normalising across the
+          available factors.
+      - name: value
+        description: Factor value (0-1) from PlayerElo.
       - name: contribution
-        description: Factor contribution points on the 0-100 score scale.
+        description: >
+          Factor contribution points on the 0-100 score scale: normalised
+          weight x value x 100.
   - name: rpt_match_results
     description: >
       Finished La Liga results across the current season and the three before
