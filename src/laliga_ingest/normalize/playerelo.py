@@ -2,6 +2,7 @@
 
 import unicodedata
 from itertools import chain
+from typing import Any
 
 from laliga_ingest.exceptions import ValidationError
 
@@ -75,7 +76,7 @@ def derive_search_token(name: str) -> str:
     return name.split()[-1].lower()
 
 
-def flatten_player_candidate(row: dict) -> dict:
+def flatten_player_candidate(row: dict[str, Any]) -> dict[str, Any]:
     """Flatten one row of a PlayerElo player-search response.
 
     Args:
@@ -99,7 +100,7 @@ def flatten_player_candidate(row: dict) -> dict:
     }
 
 
-def extract_player_candidates(payload) -> list[dict]:
+def extract_player_candidates(payload: Any) -> list[dict[str, Any]]:
     """Return flattened candidate rows from a player search response.
 
     Args:
@@ -119,7 +120,7 @@ def extract_player_candidates(payload) -> list[dict]:
 
 
 def candidate_is_verified(
-    candidate: dict, scorer_name: str, expected_team_name: str
+    candidate: dict[str, Any], scorer_name: str, expected_team_name: str
 ) -> bool:
     """Return whether a PlayerElo candidate passes the identity gates.
 
@@ -145,8 +146,10 @@ def candidate_is_verified(
 
 
 def verified_candidates(
-    scorer_name: str, candidates: list[dict], expected_team_name: str
-) -> list[dict]:
+    scorer_name: str,
+    candidates: list[dict[str, Any]],
+    expected_team_name: str,
+) -> list[dict[str, Any]]:
     """Return candidates that pass the identity gates.
 
     Args:
@@ -165,8 +168,10 @@ def verified_candidates(
 
 
 def resolve_player(
-    scorer: dict, candidates: list[dict], expected_team_name: str | None
-) -> dict | None:
+    scorer: dict[str, Any],
+    candidates: list[dict[str, Any]],
+    expected_team_name: str | None,
+) -> dict[str, Any] | None:
     """Return the one verified PlayerElo candidate for a scorer, or ``None``.
 
     Ambiguous matches are skipped: if more than one candidate passes the gates,
@@ -201,8 +206,8 @@ def resolve_player(
 
 
 def resolve_team_mapping(
-    team_mapping: list[dict], fdorg_team_id: int
-) -> dict | None:
+    team_mapping: list[dict[str, Any]], fdorg_team_id: int
+) -> dict[str, Any] | None:
     """Return the unique seed row for ``fdorg_team_id``, or ``None``.
 
     Args:
@@ -220,7 +225,7 @@ def resolve_team_mapping(
     return None
 
 
-def parse_mapping_id(row: dict, column: str) -> int:
+def parse_mapping_id(row: dict[str, Any], column: str) -> int:
     """Parse one integer team id from a raw seed row.
 
     Args:
@@ -242,7 +247,7 @@ def parse_mapping_id(row: dict, column: str) -> int:
         ) from err
 
 
-def parse_team_mapping_row(row: dict) -> dict:
+def parse_team_mapping_row(row: dict[str, Any]) -> dict[str, Any]:
     """Validate and type one team mapping CSV row.
 
     Args:
@@ -271,7 +276,9 @@ def parse_team_mapping_row(row: dict) -> dict:
     }
 
 
-def parse_team_mapping_rows(rows: list[dict]) -> list[dict]:
+def parse_team_mapping_rows(
+    rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Validate and type all raw team mapping CSV rows.
 
     Args:
@@ -286,7 +293,7 @@ def parse_team_mapping_rows(rows: list[dict]) -> list[dict]:
     return [parse_team_mapping_row(row) for row in rows]
 
 
-def extract_radar(style: dict) -> dict[str, float | None]:
+def extract_radar(style: dict[str, Any] | None) -> dict[str, float | None]:
     """Return the style radar's six axes as a name -> value mapping.
 
     The ``style`` payload carries ``radar.stats`` (axis names) and ``radar.z``
@@ -305,7 +312,7 @@ def extract_radar(style: dict) -> dict[str, float | None]:
     return {axis: by_name.get(axis) for axis in RADAR_AXES}
 
 
-def flatten_style(style: dict) -> dict:
+def flatten_style(style: dict[str, Any] | None) -> dict[str, Any]:
     """Flatten a PlayerElo style response into raw-table columns.
 
     Args:
@@ -327,7 +334,12 @@ def flatten_style(style: dict) -> dict:
     }
 
 
-def flatten_player(scorer: dict, found: dict, value: dict, style: dict) -> dict:
+def flatten_player(
+    scorer: dict[str, Any],
+    found: dict[str, Any],
+    value: dict[str, Any] | None,
+    style: dict[str, Any] | None,
+) -> dict[str, Any]:
     """Flatten one football-data.org scorer's PlayerElo enrichment row.
 
     Args:
@@ -357,7 +369,7 @@ def flatten_player(scorer: dict, found: dict, value: dict, style: dict) -> dict:
     }
 
 
-def validate_club_response(mapping_row: dict, club: dict) -> None:
+def validate_club_response(mapping_row: dict[str, Any], club: Any) -> None:
     """Validate the identity of a PlayerElo club detail response.
 
     Args:
@@ -381,7 +393,7 @@ def validate_club_response(mapping_row: dict, club: dict) -> None:
         )
 
 
-def flatten_club(mapping_row: dict, club: dict) -> dict:
+def flatten_club(mapping_row: dict[str, Any], club: Any) -> dict[str, Any]:
     """Flatten one PlayerElo club detail response for the raw table.
 
     Args:
@@ -404,7 +416,7 @@ def flatten_club(mapping_row: dict, club: dict) -> dict:
     }
 
 
-def extract_opportunities(payload) -> list[dict]:
+def extract_opportunities(payload: Any) -> list[dict[str, Any]]:
     """Return the club shortlist from an opportunities response.
 
     Args:
@@ -424,7 +436,9 @@ def extract_opportunities(payload) -> list[dict]:
     return clubs
 
 
-def flatten_factor(factor_name: str, factor: dict | None) -> dict:
+def flatten_factor(
+    factor_name: str, factor: dict[str, Any] | None
+) -> dict[str, Any]:
     """Flatten one opportunity-factor breakdown entry.
 
     Args:
@@ -441,7 +455,7 @@ def flatten_factor(factor_name: str, factor: dict | None) -> dict:
     }
 
 
-def flatten_breakdown(breakdown: dict | None) -> dict:
+def flatten_breakdown(breakdown: dict[str, Any] | None) -> dict[str, Any]:
     """Flatten every opportunity-factor breakdown entry into flat columns.
 
     Args:
@@ -458,7 +472,9 @@ def flatten_breakdown(breakdown: dict | None) -> dict:
     return dict(chain.from_iterable(factor_items))
 
 
-def flatten_opportunity_identity(found: dict, scorer: dict, club: dict) -> dict:
+def flatten_opportunity_identity(
+    found: dict[str, Any], scorer: dict[str, Any], club: dict[str, Any]
+) -> dict[str, Any]:
     """Flatten the player and destination-club identity fields of an opportunity.
 
     Args:
@@ -480,7 +496,7 @@ def flatten_opportunity_identity(found: dict, scorer: dict, club: dict) -> dict:
     }
 
 
-def flatten_opportunity_assessment(club: dict) -> dict:
+def flatten_opportunity_assessment(club: dict[str, Any]) -> dict[str, Any]:
     """Flatten the scoring, flags, and reasons of one opportunity.
 
     Args:
@@ -507,7 +523,7 @@ def flatten_opportunity_assessment(club: dict) -> dict:
     }
 
 
-def extract_opportunity_player(player: dict) -> dict:
+def extract_opportunity_player(player: dict[str, Any]) -> dict[str, Any]:
     """Flatten the player block of an opportunities response.
 
     Args:
@@ -528,7 +544,7 @@ def extract_opportunity_player(player: dict) -> dict:
     }
 
 
-def extract_opportunity_meta(meta: dict) -> dict:
+def extract_opportunity_meta(meta: dict[str, Any]) -> dict[str, Any]:
     """Flatten the meta block of an opportunities response.
 
     Args:
@@ -545,7 +561,7 @@ def extract_opportunity_meta(meta: dict) -> dict:
     }
 
 
-def extract_opportunity_context(payload) -> dict:
+def extract_opportunity_context(payload: Any) -> dict[str, Any]:
     """Return player, meta, and disclaimer context from an opportunities response.
 
     Args:
@@ -569,8 +585,11 @@ def extract_opportunity_context(payload) -> dict:
 
 
 def flatten_opportunity(
-    found: dict, scorer: dict, club: dict, context: dict | None = None
-) -> dict:
+    found: dict[str, Any],
+    scorer: dict[str, Any],
+    club: dict[str, Any],
+    context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Flatten one destination club from an opportunities shortlist.
 
     Args:

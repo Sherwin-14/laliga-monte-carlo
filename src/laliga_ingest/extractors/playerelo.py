@@ -3,9 +3,12 @@ opportunities for the current season's top Pichichi scorers."""
 
 import csv
 import logging
+from collections.abc import Iterator
+from typing import Any
 
 import dlt
 import duckdb
+from dlt.common.schema.typing import TColumnSchema
 
 from laliga_ingest.extractors.base import make_pipeline
 from laliga_ingest.http_client import fetch_json, throttle
@@ -28,9 +31,9 @@ PLAYERELO_BASE_URL = "https://data-api.playerelo.football"
 DATASET_NAME = "raw"
 TOP_SCORERS_LIMIT = 5
 PLAYER_SEARCH_LIMIT = 20
-MIN_SECONDS_BETWEEN_REQUESTS = 6.5  # 10 requests/min is one every 6s; add margin
+MIN_SECONDS_BETWEEN_REQUESTS = 6.5
 
-CLUB_COLUMNS = {
+CLUB_COLUMNS: dict[str, TColumnSchema] = {
     "playerelo_team_id": {"data_type": "bigint", "nullable": True},
     "playerelo_club_name": {"data_type": "text", "nullable": True},
     "team_elo": {"data_type": "double", "nullable": True},
@@ -38,7 +41,7 @@ CLUB_COLUMNS = {
     "last_played": {"data_type": "text", "nullable": True},
 }
 
-PLAYER_COLUMNS = {
+PLAYER_COLUMNS: dict[str, TColumnSchema] = {
     "fdorg_player_id": {"data_type": "bigint", "nullable": True},
     "fdorg_team_id": {"data_type": "bigint", "nullable": True},
     "fdorg_player_name": {"data_type": "text", "nullable": True},
@@ -62,7 +65,7 @@ PLAYER_COLUMNS = {
     "style_discipline": {"data_type": "double", "nullable": True},
 }
 
-def read_team_mapping(seed_path: str) -> list[dict]:
+def read_team_mapping(seed_path: str) -> list[dict[str, Any]]:
     """Read and validate the human-verified team mapping seed.
 
     Args:
@@ -80,7 +83,7 @@ def read_team_mapping(seed_path: str) -> list[dict]:
     return parse_team_mapping_rows(rows)
 
 
-def read_top_scorers(warehouse_path: str, limit: int) -> list[dict]:
+def read_top_scorers(warehouse_path: str, limit: int) -> list[dict[str, Any]]:
     """Return the top ``limit`` scorers from the football-data.org raw table.
 
     Args:
@@ -126,7 +129,9 @@ def _auth_header(api_key: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {api_key}", "Accept": "application/json"}
 
 
-def _fetch(path: str, api_key: str, params: dict | None = None):
+def _fetch(
+    path: str, api_key: str, params: dict[str, Any] | None = None
+) -> Any:
     """Throttled GET to the PlayerElo API, returning the parsed JSON.
 
     Args:
@@ -145,7 +150,9 @@ def _fetch(path: str, api_key: str, params: dict | None = None):
     )
 
 
-def _log_verified_player(scorer: dict, candidate: dict) -> None:
+def _log_verified_player(
+    scorer: dict[str, Any], candidate: dict[str, Any]
+) -> None:
     """Log one successful player resolution at the API boundary.
 
     Args:
@@ -161,8 +168,8 @@ def _log_verified_player(scorer: dict, candidate: dict) -> None:
 
 
 def _search_verified_player(
-    api_key: str, scorer: dict, expected_team_name: str
-) -> dict | None:
+    api_key: str, scorer: dict[str, Any], expected_team_name: str
+) -> dict[str, Any] | None:
     """Search PlayerElo and return the verified candidate, if any.
 
     Args:
@@ -192,8 +199,8 @@ def _search_verified_player(
 
 
 def _find_verified_player(
-    api_key: str, scorer: dict, team_mapping: list[dict]
-) -> dict | None:
+    api_key: str, scorer: dict[str, Any], team_mapping: list[dict[str, Any]]
+) -> dict[str, Any] | None:
     """Find the single verified PlayerElo candidate for one scorer.
 
     Args:
@@ -220,7 +227,9 @@ def _find_verified_player(
 @dlt.resource(
     name="playerelo_clubs", write_disposition="replace", columns=CLUB_COLUMNS
 )
-def clubs(api_key: str, team_mapping: list[dict]):
+def clubs(
+    api_key: str, team_mapping: list[dict[str, Any]]
+) -> Iterator[dict[str, Any]]:
     """Yield Team Elo rows for every mapped La Liga club.
 
     Args:
@@ -237,8 +246,10 @@ def clubs(api_key: str, team_mapping: list[dict]):
 
 
 def _flatten_opportunities(
-    found: dict, scorer: dict, payload: dict
-) -> list[dict]:
+    found: dict[str, Any],
+    scorer: dict[str, Any],
+    payload: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Flatten all destination clubs for one opportunities response.
 
     Args:
@@ -259,7 +270,9 @@ def _flatten_opportunities(
 @dlt.resource(
     name="playerelo_players", write_disposition="replace", columns=PLAYER_COLUMNS
 )
-def players(api_key: str, warehouse_path: str, team_mapping: list[dict]):
+def players(
+    api_key: str, warehouse_path: str, team_mapping: list[dict[str, Any]]
+) -> Iterator[dict[str, Any]]:
     """Yield flattened PlayerElo value + style rows for the top scorers.
 
     Each row carries a nested ``clubs`` list (one entry per destination club),

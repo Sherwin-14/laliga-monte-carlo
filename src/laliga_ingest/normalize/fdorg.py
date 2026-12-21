@@ -1,6 +1,7 @@
 """Pure parsing and season-resolution helpers for the football-data.org source."""
 
 from datetime import date
+from typing import Any
 
 from laliga_ingest.exceptions import ValidationError
 
@@ -39,7 +40,7 @@ def historical_season_start_years(today: date) -> tuple[int, ...]:
     return tuple(range(current - HISTORICAL_SEASON_COUNT, current))
 
 
-def extract_scorers(response: dict) -> list[dict]:
+def extract_scorers(response: dict[str, Any]) -> list[dict[str, Any]]:
     """Return the flattened scorer rows from a scorers response.
 
     Args:
@@ -59,7 +60,7 @@ def extract_scorers(response: dict) -> list[dict]:
     return [flatten_scorer(scorer) for scorer in scorers]
 
 
-def flatten_scorer(scorer: dict) -> dict:
+def flatten_scorer(scorer: dict[str, Any]) -> dict[str, Any]:
     """Flatten one scorer object into a flat, snake_case row.
 
     Missing or null fields become ``None`` rather than raising, so column drift
@@ -88,7 +89,7 @@ def flatten_scorer(scorer: dict) -> dict:
     }
 
 
-def extract_standings(response: dict) -> list[dict]:
+def extract_standings(response: dict[str, Any]) -> list[dict[str, Any]]:
     """Return the flattened standings rows from a standings response.
 
     Args:
@@ -106,7 +107,7 @@ def extract_standings(response: dict) -> list[dict]:
         raise ValidationError(
             f"field 'standings': expected a list, got {type(standings).__name__}"
         )
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     for block in standings:
         if block.get("type") != "TOTAL":
             continue
@@ -115,7 +116,7 @@ def extract_standings(response: dict) -> list[dict]:
     return rows
 
 
-def flatten_standing(entry: dict) -> dict:
+def flatten_standing(entry: dict[str, Any]) -> dict[str, Any]:
     """Flatten one standings row into a flat, snake_case row.
 
     Missing or null fields become ``None`` rather than raising, so column drift
@@ -146,7 +147,7 @@ def flatten_standing(entry: dict) -> dict:
     }
 
 
-def extract_matches(response: dict) -> list[dict]:
+def extract_matches(response: dict[str, Any]) -> list[dict[str, Any]]:
     """Return the flattened match rows from a matches response.
 
     Args:
@@ -166,7 +167,7 @@ def extract_matches(response: dict) -> list[dict]:
     return [flatten_match(match) for match in matches]
 
 
-def flatten_match(match: dict) -> dict:
+def flatten_match(match: dict[str, Any]) -> dict[str, Any]:
     """Flatten one match object into a flat, snake_case row.
 
     Missing or null fields become ``None`` rather than raising, so column drift
@@ -205,7 +206,7 @@ def flatten_match(match: dict) -> dict:
     }
 
 
-def _season_year(match: dict) -> int | None:
+def _season_year(match: dict[str, Any]) -> int | None:
     """Return the season's start year from a match's ``season.startDate``.
 
     Args:

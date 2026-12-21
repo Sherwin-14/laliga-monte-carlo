@@ -1,6 +1,11 @@
 """Football-data.org ingestion: fixtures, standings, and top scorers."""
 
+from collections.abc import Iterator
+from datetime import date
+from typing import Any
+
 import dlt
+from dlt.common.schema.typing import TColumnSchema
 
 from laliga_ingest.extractors.base import make_pipeline
 from laliga_ingest.http_client import fetch_json
@@ -17,7 +22,7 @@ SCORERS_LIMIT = 500
 MATCHES_LIMIT = 500
 DATASET_NAME = "raw"
 
-SCORER_COLUMNS = {
+SCORER_COLUMNS: dict[str, TColumnSchema] = {
     "player_id": {"data_type": "bigint", "nullable": True},
     "player_name": {"data_type": "text", "nullable": True},
     "date_of_birth": {"data_type": "date", "nullable": True},
@@ -29,7 +34,7 @@ SCORER_COLUMNS = {
     "penalties": {"data_type": "bigint", "nullable": True},
 }
 
-STANDINGS_COLUMNS = {
+STANDINGS_COLUMNS: dict[str, TColumnSchema] = {
     "position": {"data_type": "bigint", "nullable": True},
     "team_id": {"data_type": "bigint", "nullable": True},
     "team_name": {"data_type": "text", "nullable": True},
@@ -44,7 +49,7 @@ STANDINGS_COLUMNS = {
     "goal_difference": {"data_type": "bigint", "nullable": True},
 }
 
-MATCHES_COLUMNS = {
+MATCHES_COLUMNS: dict[str, TColumnSchema] = {
     "match_id": {"data_type": "bigint", "nullable": True},
     "season": {"data_type": "bigint", "nullable": True},
     "matchday": {"data_type": "bigint", "nullable": True},
@@ -67,7 +72,9 @@ def _auth_header(api_key: str) -> dict[str, str]:
     return {"X-Auth-Token": api_key}
 
 
-def _fetch_matches(api_key: str, season: int | None = None) -> list[dict]:
+def _fetch_matches(
+    api_key: str, season: int | None = None
+) -> list[dict[str, Any]]:
     """Fetch and flatten one season of La Liga matches from football-data.org.
 
     Args:
@@ -78,7 +85,7 @@ def _fetch_matches(api_key: str, season: int | None = None) -> list[dict]:
         Flattened match rows (see ``normalize.fdorg.flatten_match``).
     """
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/matches"
-    params: dict = {"limit": MATCHES_LIMIT}
+    params: dict[str, Any] = {"limit": MATCHES_LIMIT}
     if season is not None:
         params["season"] = season
     data = fetch_json(url, headers=_auth_header(api_key), params=params)
@@ -86,7 +93,7 @@ def _fetch_matches(api_key: str, season: int | None = None) -> list[dict]:
 
 
 @dlt.resource(name="scorers", write_disposition="replace", columns=SCORER_COLUMNS)
-def scorers(api_key: str):
+def scorers(api_key: str) -> Iterator[dict[str, Any]]:
     """Yield flattened top-scorer rows for the current La Liga season."""
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/scorers"
     data = fetch_json(
@@ -96,7 +103,7 @@ def scorers(api_key: str):
 
 
 @dlt.resource(name="standings", write_disposition="replace", columns=STANDINGS_COLUMNS)
-def standings(api_key: str):
+def standings(api_key: str) -> Iterator[dict[str, Any]]:
     """Yield flattened table rows for the current La Liga season."""
     url = f"{FDORG_BASE_URL}/competitions/{COMPETITION_CODE}/standings"
     data = fetch_json(url, headers=_auth_header(api_key))
@@ -104,7 +111,7 @@ def standings(api_key: str):
 
 
 @dlt.resource(name="matches", write_disposition="replace", columns=MATCHES_COLUMNS)
-def matches(api_key: str):
+def matches(api_key: str) -> Iterator[dict[str, Any]]:
     """Yield flattened match rows for the current La Liga season."""
     yield from _fetch_matches(api_key)
 
@@ -112,13 +119,13 @@ def matches(api_key: str):
 @dlt.resource(
     name="matches_history", write_disposition="replace", columns=MATCHES_COLUMNS
 )
-def matches_history(api_key: str, today):
+def matches_history(api_key: str, today: date) -> Iterator[dict[str, Any]]:
     """Yield flattened match rows for past seasons, for head-to-head history."""
     for season in historical_season_start_years(today):
         yield from _fetch_matches(api_key, season)
 
 
-def load_all(api_key: str, warehouse_path: str, today) -> None:
+def load_all(api_key: str, warehouse_path: str, today: date) -> None:
     """Fetch and load every football-data.org source into the shared warehouse.
 
     All four resources run in a single dlt pipeline call, so they load together

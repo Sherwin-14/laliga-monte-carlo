@@ -29,7 +29,7 @@ Among the options that pass the constraint, one criterion decides:
 
 Use PlayerElo's La Liga simulation endpoint to source club Elo ratings, while building and running the Monte Carlo simulation in-house (**Option 3: Hybrid**).
 
-Both PlayerElo's simulation output (Option 2) and the Hybrid pass the time-to-launch constraint, so explainability decides. The club Elo input is undocumented in both approaches, but where Option 2 also treats the simulation itself as a black box, the Hybrid owns it, making the forecasting mechanics (how remaining fixtures are sampled and how final positions are counted) transparent.
+Both PlayerElo's simulation output (Option 2) and the Hybrid pass the time-to-launch constraint, so explainability decides. The club Elo input is undocumented in both approaches, but where Option 2 also treats the simulation itself as a black box, the Hybrid owns it, making the forecasting mechanics transparent.
 
 ## Consequences
 
